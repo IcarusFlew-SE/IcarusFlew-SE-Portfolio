@@ -274,3 +274,38 @@ test("interactive view: smooth scroll and springs switch on, and fully off in th
   await expect(page.locator(".altimeter")).toHaveCount(0);
   expect(await card.evaluate((el) => el.style.transform)).toBe("");
 });
+
+test("the right strip is kept clear only while Phaethon can fall", async ({
+  page,
+}) => {
+  await skipLoader(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const padRight = () =>
+    page.locator("#work").evaluate((el) => getComputedStyle(el).paddingRight);
+
+  // Static view: content takes the full width.
+  await page.goto("/?mode=static");
+  const full = parseFloat(await padRight());
+  expect(full).toBeLessThan(100);
+
+  // Interactive view: the strip is reserved before paint (no reflow when effects load).
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveClass(/fall-room/);
+  expect(parseFloat(await padRight())).toBeGreaterThan(300);
+
+  // Switching to the static view gives the width back.
+  await page.getByRole("button", { name: "Interactive view" }).click();
+  await expect.poll(async () => parseFloat(await padRight())).toBe(full);
+});
+
+test("loader: the headline is hidden while it runs and rises as the sun lands", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const title = page.locator("#hero-title");
+  await expect(page.locator(".loader")).toBeVisible();
+  await expect(title).toHaveCSS("opacity", "0");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("html")).toHaveClass(/landing/);
+  await expect(title).toHaveCSS("opacity", "1");
+});

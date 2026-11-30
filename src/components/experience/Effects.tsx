@@ -32,11 +32,12 @@ export default function Effects() {
     const fell = document.querySelector<HTMLElement>("[data-fell]");
     const fig = faller.current;
     if (reduced || !rest || !hero || !fig) {
+      html.classList.remove("fall-room");
       return () => {
         delete html.dataset.view;
       };
     }
-    html.classList.add("falling");
+    html.classList.add("falling", "fall-room");
     if (fell?.parentElement) fell.parentElement.hidden = false;
 
     let raf = 0;
@@ -115,7 +116,7 @@ export default function Effects() {
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
       ro.disconnect();
-      html.classList.remove("falling");
+      html.classList.remove("falling", "fall-room");
       delete html.dataset.view;
       for (const c of clouds) c.removeAttribute("style");
       if (fell?.parentElement) fell.parentElement.hidden = true;

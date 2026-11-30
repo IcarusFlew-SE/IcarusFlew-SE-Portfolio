@@ -142,18 +142,19 @@ docs/                        this guide and the decision records
 
 ### Look and feel
 
-| Change                             | File:line                                                                        | Notes                                                                     |
-| ---------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Colours (light and dark)           | `src/app/globals.css:31` (`:root`)                                               | Each token is `light-dark(light, dark)`. Check contrast (axe runs in e2e) |
-| Band fill / gold numerals          | `globals.css:41` `--band`, `:45` `--gilt-ink`                                    | `--gold` is for rules; `--gilt-ink` is gold that passes AA as text        |
-| Expose a token as a Tailwind class | `globals.css:3` (`@theme`)                                                       | Default Tailwind colours are removed on purpose                           |
-| Fonts                              | `src/app/layout.tsx:6-17`                                                        | Display = Cormorant Garamond, body = Geist, labels = Geist Mono           |
-| The one spring curve               | `globals.css:50` `--spring`                                                      | JS springs: `src/components/experience/enhance.ts:14`                     |
-| Section title band                 | `globals.css:128` (`.band`), component at `src/components/site/Ornaments.tsx:61` |                                                                           |
-| Focus ring                         | `globals.css:109`                                                                |                                                                           |
-| Paper/plaster texture              | `globals.css:78` (`body::before`)                                                |                                                                           |
-| Engraving colour in dark mode      | `globals.css:97` and `:105` (`.engraving` filter)                                |                                                                           |
-| Reduced-motion override            | `globals.css:593`                                                                |                                                                           |
+| Change                             | File:line                                                                                                                 | Notes                                                                                                     |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Colours (light and dark)           | `src/app/globals.css:31` (`:root`)                                                                                        | Each token is `light-dark(light, dark)`. Check contrast (axe runs in e2e)                                 |
+| Gold numerals / screenshot mount   | `globals.css:45` `--gilt-ink`, `:51` `--plate`                                                                            | `--gold` is for rules; `--gilt-ink` is gold that passes AA as text                                        |
+| Expose a token as a Tailwind class | `globals.css:3` (`@theme`)                                                                                                | Default Tailwind colours are removed on purpose                                                           |
+| Fonts                              | `src/app/layout.tsx:6-17`                                                                                                 | Display = Cormorant Garamond, body and labels = Geist (sentence case), Geist Mono only for aligned digits |
+| The one spring curve               | `globals.css:50` `--spring`                                                                                               | JS springs: `src/components/experience/enhance.ts:14`                                                     |
+| Section / chapter heading          | `globals.css:130` (`.chapter`), component `ChapterHeading` at `src/components/site/Ornaments.tsx:60`                      | Numeral + double gold rule + title; used on home and case studies                                         |
+| Right strip for the fall           | `globals.css` (`html.fall-room .rail`), set in `layout.tsx` head script, synced by `Effects.tsx` and `ExperienceRoot.tsx` | Interactive view only; static view is full width                                                          |
+| Focus ring                         | `globals.css:109`                                                                                                         |                                                                                                           |
+| Paper/plaster texture              | `globals.css:78` (`body::before`)                                                                                         |                                                                                                           |
+| Engraving colour in dark mode      | `globals.css:97` and `:105` (`.engraving` filter)                                                                         |                                                                                                           |
+| Reduced-motion override            | `globals.css:593`                                                                                                         |                                                                                                           |
 
 ### Home page (`src/app/page.tsx`)
 
@@ -182,25 +183,25 @@ docs/                        this guide and the decision records
 
 ### Interactive view
 
-| Change                                      | File:line                                                                                   | Notes                                                        |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Default view / URL override                 | `src/lib/experience.ts:29` (`resolveMode`)                                                  | Storage key `mode`                                           |
-| Tier thresholds                             | `src/lib/experience.ts:16` (`detectTier`)                                                   |                                                              |
-| Fall path: size, position, spin, dimming    | `src/lib/fall.ts:30`; spin `:58`, narrow dimming `:59`                                      | Pure: tests in `src/lib/effects.test.ts`                     |
-| When the clouds part                        | `src/lib/fall.ts:60`                                                                        |                                                              |
-| Fall / clouds / lantern / altimeter wiring  | `src/components/experience/Effects.tsx:46` (frame), `:85` (lantern), `:72` (altimeter text) |                                                              |
-| Lantern strength                            | `globals.css:49` (`--lamp`), shape at `.lamp` (`:404`)                                      | Keep it light: text under it must stay AA                    |
-| Altimeter look                              | `globals.css:629`                                                                           | Hidden below 60rem and when not falling                      |
-| Loader length                               | `src/lib/loader.ts:4-5` (`MIN_S`, `MAX_S`)                                                  | CSS safety net: `.loader` animation delay, `globals.css:434` |
-| Loader text                                 | `src/components/site/Loader.tsx:87`                                                         |                                                              |
-| Smooth-scroll feel                          | `src/components/experience/enhance.ts:28` (`lerp`)                                          | Lower = floatier                                             |
-| Scroll scenes (hero drift, stars, parallax) | `enhance.ts:55` (`gsap.context`), `:63`, `:80`, `:96`                                       |                                                              |
-| Card tilt / magnetic button strength        | `enhance.ts:145`, `:159`; spring `:14`                                                      | Make any element magnetic: add `data-magnetic`               |
-| Sun rays answering scroll speed             | `enhance.ts:47`                                                                             |                                                              |
-| WebGL sky colours / clouds / sun            | `src/components/experience/Sky.tsx:37` (palette), `:49` (cloud parting)                     | Shader source starts at `:19`                                |
-| Sky quality and fallback                    | `Sky.tsx:122` (`dpr`), `:128` (`PerformanceMonitor`)                                        |                                                              |
-| Section rise-in on scroll                   | `globals.css:508` (`.reveal`)                                                               | CSS only; add `className="reveal"` to any block              |
-| Slow rotations (`.spin`)                    | `globals.css:383`                                                                           | Speed per element via `style={{ "--spin": "40s" }}`          |
+| Change                                      | File:line                                                                                   | Notes                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Default view / URL override                 | `src/lib/experience.ts:29` (`resolveMode`)                                                  | Storage key `mode`                                                      |
+| Tier thresholds                             | `src/lib/experience.ts:16` (`detectTier`)                                                   |                                                                         |
+| Fall path: size, position, spin, dimming    | `src/lib/fall.ts:30`; spin `:58`, narrow dimming `:59`                                      | Pure: tests in `src/lib/effects.test.ts`                                |
+| When the clouds part                        | `src/lib/fall.ts:60`                                                                        |                                                                         |
+| Fall / clouds / lantern / altimeter wiring  | `src/components/experience/Effects.tsx:46` (frame), `:85` (lantern), `:72` (altimeter text) |                                                                         |
+| Lantern strength                            | `globals.css:49` (`--lamp`), shape at `.lamp` (`:404`)                                      | Keep it light: text under it must stay AA                               |
+| Altimeter look                              | `globals.css:629`                                                                           | Hidden below 60rem and when not falling                                 |
+| Loader length                               | `src/lib/loader.ts:4-5` (`MIN_S`, `MAX_S`)                                                  | CSS safety net: `.loader` animation delay, `globals.css:434`            |
+| Loader text                                 | `src/components/site/Loader.tsx:87`                                                         |                                                                         |
+| Smooth-scroll feel                          | `src/components/experience/enhance.ts:28` (`lerp`)                                          | Lower = floatier                                                        |
+| Scroll scenes (hero drift, stars, parallax) | `enhance.ts:55` (`gsap.context`), `:63`, `:80`, `:96`                                       |                                                                         |
+| Card tilt / magnetic button strength        | `enhance.ts:145`, `:159`; spring `:14`                                                      | Make any element magnetic: add `data-magnetic`                          |
+| Sun rays answering scroll speed             | `enhance.ts:47`                                                                             |                                                                         |
+| WebGL sky colours / clouds / sun            | `src/components/experience/Sky.tsx:37` (palette), `:49` (cloud parting)                     | Shader source starts at `:19`                                           |
+| Sky quality and fallback                    | `Sky.tsx:122` (`dpr`), `:128` (`PerformanceMonitor`)                                        |                                                                         |
+| Headline landing after the loader           | `globals.css:525` (`html.landing`), class added in `Loader.tsx` `finish()`                  | The only page-load motion; per-section fade-ups were removed on purpose |
+| Slow rotations (`.spin`)                    | `globals.css:383`                                                                           | Speed per element via `style={{ "--spin": "40s" }}`                     |
 
 ### Site-wide
 
@@ -231,7 +232,7 @@ Effects find elements by these ids, classes and attributes. **Renaming one silen
 | `[data-magnetic]`              | `page.tsx:70`                           | `enhance.ts:159`                                   |
 | `#sun`, `.sun-rays-wrap`       | `SiteHeader.tsx`, `Ornaments.tsx:21`    | `Loader.tsx` (sun lands here), `enhance.ts:47`     |
 | `#site-menu`                   | `SiteHeader.tsx:37`                     | `MenuEnhancer.tsx`, `enhance.ts:41`                |
-| `.band > svg`                  | `Ornaments.tsx:61`                      | `enhance.ts:80`                                    |
+| `.chapter-rule > svg`          | `Ornaments.tsx:60`                      | `enhance.ts:80` (stars turn with scroll)           |
 | `data-lenis-prevent`           | `SiteHeader.tsx` (menu panel)           | lenis: panel scrolls, not the page                 |
 
 State flags on `<html>` (CSS reads them):
@@ -271,7 +272,7 @@ Rule: per-frame values are read with `useExperience.getState()` inside loops, ne
 
 **Add a section to the home page**
 
-Copy the About block (`page.tsx:203`): `<section id=… aria-labelledby=… className={section}>`, a `<Band numeral="IV">`, then `reveal` on the content. Add it to `siteNav` only if the nav stays at 4 items or fewer.
+Copy the About block (`page.tsx:205`): `<section id=… aria-labelledby=… className={section}>`, a `<ChapterHeading id=… numeral="IV">`, then the content. Add it to `siteNav` only if the nav stays at 4 items or fewer.
 
 **Add a colour**
 

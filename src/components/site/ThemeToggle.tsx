@@ -43,8 +43,10 @@ export function ThemeToggle() {
       type="button"
       onClick={cycle}
       aria-label={`Theme: ${THEME_LABEL[theme]}`}
-      className="border-line hover:text-accent inline-flex min-h-11 min-w-11 items-center justify-center rounded border px-3 font-mono text-xs tracking-wider uppercase"
+      className="border-line hover:text-accent inline-flex min-h-11 items-center gap-2 rounded border px-3 text-sm"
     >
+      {/* Sun = light, crescent = dark, half disc = follow the device. Label stays visible. */}
+      <span aria-hidden="true" className={`theme-glyph theme-${theme}`} />
       {THEME_LABEL[theme]}
     </button>
   );

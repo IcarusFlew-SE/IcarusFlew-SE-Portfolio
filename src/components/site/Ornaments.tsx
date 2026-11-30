@@ -1,4 +1,3 @@
-import clsx from "clsx";
 import type { ReactNode } from "react";
 
 // Four-point star, like the sparks in Goltzius's engravings. Decorative only.
@@ -49,31 +48,32 @@ export function Sun({ bars = false }: { bars?: boolean }) {
   );
 }
 
-type BandProps = {
+type ChapterProps = {
   children: ReactNode;
-  as?: "h2" | "p";
-  id?: string;
-  small?: boolean;
-  numeral?: string; // chapter number, e.g. "I": read as part of the title
+  id: string;
+  numeral: string; // chapter number, e.g. "II": read as part of the title
+  as?: "h1" | "h2";
 };
 
-// Gilt band with a double rule: the section title (DESIGN.md section 4).
-export function Band({
+// Section title (DESIGN.md section 4): gilt numeral on the double rule, then the title.
+// Left-aligned with the content it opens; the numeral is part of the accessible name.
+export function ChapterHeading({
   children,
-  as: Tag = "h2",
   id,
-  small,
   numeral,
-}: BandProps) {
+  as: Tag = "h2",
+}: ChapterProps) {
   return (
-    <div className={clsx("band", small && "band-sm")}>
-      <Star />
-      <Tag id={id}>
-        {numeral && <span className="band-num">{numeral}.</span>}
-        {children}
-      </Tag>
-      <Star />
-    </div>
+    <Tag id={id} className="chapter">
+      <span className="chapter-num">
+        {numeral}
+        <span className="sr-only">.</span>
+      </span>
+      <span className="chapter-rule" aria-hidden="true">
+        <Star />
+      </span>
+      <span className="chapter-title">{children}</span>
+    </Tag>
   );
 }
 

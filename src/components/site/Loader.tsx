@@ -41,7 +41,11 @@ export function Loader() {
         sun.current.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${target.width / 120})`;
         sun.current.style.opacity = "0";
       }
-      setTimeout(() => html.classList.remove("loading"), 650);
+      // As the sun lands, the headline rises (globals.css, "landing"): the one page-load moment.
+      setTimeout(() => {
+        html.classList.remove("loading");
+        html.classList.add("landing");
+      }, 650);
       setTimeout(() => html.classList.add("no-loader"), 1300);
     };
 
@@ -83,9 +87,7 @@ export function Loader() {
           <p className="font-display m-0 text-[clamp(4.5rem,12vw,8rem)] leading-none tabular-nums">
             <span ref={num}>00</span>
           </p>
-          <p className="text-muted mt-2 font-mono text-xs tracking-widest uppercase">
-            Raising the sun
-          </p>
+          <p className="text-muted mt-2 text-sm">Raising the sun</p>
         </div>
         <button
           type="button"
@@ -93,7 +95,7 @@ export function Loader() {
           onClick={() =>
             dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }))
           }
-          className="border-line absolute right-[var(--sun-right)] bottom-[max(18px,env(safe-area-inset-bottom,0px))] min-h-11 rounded border px-3 font-mono text-xs tracking-wider uppercase"
+          className="border-line absolute right-[var(--sun-right)] bottom-[max(18px,env(safe-area-inset-bottom,0px))] min-h-11 rounded border px-3 text-sm"
         >
           Skip <kbd>Esc</kbd>
         </button>

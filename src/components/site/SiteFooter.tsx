@@ -16,9 +16,7 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Footer">
-          <h2 className="font-display mb-2 text-lg font-semibold tracking-[0.18em] uppercase">
-            Navigate
-          </h2>
+          <h2 className="font-display mb-2 text-xl font-semibold">Navigate</h2>
           <ul>
             {siteNav(profile.resume).map((n) => (
               <li key={n.href}>
@@ -33,9 +31,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div>
-          <h2 className="font-display mb-2 text-lg font-semibold tracking-[0.18em] uppercase">
-            Elsewhere
-          </h2>
+          <h2 className="font-display mb-2 text-xl font-semibold">Elsewhere</h2>
           <ul>
             {profile.links.map((l) => (
               <li key={l.href}>
@@ -50,9 +46,9 @@ export function SiteFooter() {
             ))}
           </ul>
         </div>
-        <p className="border-line text-muted flex flex-wrap justify-between gap-x-8 gap-y-2 border-t pt-5 font-mono text-xs tracking-wider uppercase sm:col-span-2 lg:col-span-3">
+        <p className="border-line text-muted flex flex-wrap justify-between gap-x-8 gap-y-2 border-t pt-5 text-sm sm:col-span-2 lg:col-span-3">
           <span>
-            Phaethon after Hendrick Goltzius, 1588 /{" "}
+            Phaethon after Hendrick Goltzius, 1588, courtesy of{" "}
             <a
               href="https://commons.wikimedia.org/wiki/File:Phaeton,_from_The_Four_Disgracers_MET_DP108230.jpg"
               className="underline underline-offset-2"

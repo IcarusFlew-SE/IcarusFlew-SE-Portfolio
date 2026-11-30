@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Markdown } from "@/components/Markdown";
 import { ChapterRail } from "@/components/site/ChapterRail";
-import { ROMAN } from "@/components/site/Ornaments";
+import { ChapterHeading, ROMAN } from "@/components/site/Ornaments";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Thumbnail } from "@/components/Thumbnail";
@@ -41,7 +41,7 @@ export async function generateMetadata(
   };
 }
 
-const label = "text-muted font-mono text-xs tracking-wider uppercase";
+const label = "text-muted text-sm";
 const [PROBLEM, ARCHITECTURE, , OUTCOME] = CASE_STUDY_SECTIONS;
 
 // The structured front matter sits inside the chapter it belongs to, after the prose.
@@ -121,16 +121,14 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
       >
         <Link
           href="/#work"
-          className="hover:text-accent inline-flex min-h-11 items-center gap-2 font-mono text-sm"
+          className="hover:text-accent inline-flex min-h-11 items-center gap-2 text-sm"
         >
           <span aria-hidden="true">&larr;</span> All work
         </Link>
 
         <header className="mt-8 grid items-end gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <div>
-            <p className="text-gilt-ink font-mono text-xs tracking-widest uppercase">
-              Case study / {project.tag}
-            </p>
+            <p className="text-gilt-ink text-sm">Case study</p>
             <h1 className="font-display mt-4 text-[clamp(3rem,8vw,5.5rem)] leading-[0.92] font-semibold text-balance">
               {project.title}
             </h1>
@@ -212,18 +210,9 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
                 aria-labelledby={`${c.id}-title`}
                 className="border-line scroll-mt-8 border-t pt-10 pb-14 first:border-t-0 first:pt-0"
               >
-                <p
-                  aria-hidden="true"
-                  className="text-gilt-ink font-mono text-xs tracking-widest uppercase"
-                >
-                  Chapter {ROMAN[i]}
-                </p>
-                <h2
-                  id={`${c.id}-title`}
-                  className="font-display mt-2 text-[clamp(2rem,4vw,2.75rem)] leading-tight font-semibold"
-                >
+                <ChapterHeading id={`${c.id}-title`} numeral={ROMAN[i]}>
                   {c.title}
-                </h2>
+                </ChapterHeading>
                 <div className="mt-6">
                   <Markdown>{c.body}</Markdown>
                 </div>
@@ -239,7 +228,7 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
             className="group border-gold mt-8 grid gap-3 border-y py-10 sm:grid-cols-[1fr_auto] sm:items-end"
           >
             <span>
-              <span className="text-gilt-ink block font-mono text-xs tracking-widest uppercase">
+              <span className="text-gilt-ink block text-sm">
                 Next case study
               </span>
               <span className="font-display group-hover:text-accent mt-3 block text-[clamp(2.4rem,6vw,4rem)] leading-none font-semibold transition-colors">

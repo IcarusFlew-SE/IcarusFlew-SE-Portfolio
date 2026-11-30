@@ -23,6 +23,9 @@ Open risks and how to handle them. "When" = the phase where it must be settled (
 | Loader              | Home only, first visit per session, interactive view only, max 2.5 s, skippable; decided before paint; CSS removes it after 3.2 s if JS fails                                                                 |
 | Size budget         | `pnpm size` in CI (scripts/check-size.mjs). Baseline 2026-11-30: first-load JS 139.1 KiB gzip (budget 150), CSS 8.5 (16), HTML 10.1 (16), effects 1.5 (6), hero AVIF 18.2 (24)                                |
 | CI quality gate     | lint, typecheck, test, build, size, e2e (axe + no-JS) run before every deploy                                                                                                                                 |
+| Section titles      | 2026-11-30 polish: gilt bands replaced by `ChapterHeading` (numeral, double rule, title); see DESIGN.md section 10                                                                                            |
+| Fall strip          | Reserved only in the interactive view (`html.fall-room`, set before paint, removed at once on switching to static); static view is full width                                                                 |
+| Labels              | Sentence-case Geist; Geist Mono only for aligned digits                                                                                                                                                       |
 | Theme               | CSS `light-dark()` follows the OS with no JS; a saved choice (`localStorage.theme`) overrides it                                                                                                              |
 | Static test server  | `serve` (dev only): Node has no built-in static server, and tests must hit the real `out/`                                                                                                                    |
 

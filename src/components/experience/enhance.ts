@@ -1,7 +1,7 @@
 // Interactive view, tier 1+ (needs no WebGL): the libraries that make the page feel physical. Loaded by Effects
 // with a dynamic import (its own chunk), never on reduced motion, never in the static view.
 //   lenis  = smooth wheel scrolling (touch stays native), so the fall glides instead of stepping
-//   gsap   = scroll-scrubbed scenes: hero layers drift apart, band stars turn, card images parallax
+//   gsap   = scroll-scrubbed scenes: hero layers drift apart, chapter stars turn, card images parallax
 //   motion = springs under the pointer: cards tilt toward it, the main button leans to it
 // Everything is transform/opacity and fully undone by the returned stop().
 import { gsap } from "gsap";
@@ -77,7 +77,7 @@ export function startEnhance(): () => void {
       scrollTrigger: { ...leaveHero, end: "30% top" },
     });
 
-    for (const star of gsap.utils.toArray<SVGElement>(".band > svg"))
+    for (const star of gsap.utils.toArray<SVGElement>(".chapter-rule > svg"))
       gsap.fromTo(
         star,
         { rotation: -90 },
@@ -96,10 +96,11 @@ export function startEnhance(): () => void {
     for (const img of gsap.utils.toArray<HTMLElement>("#work li img"))
       gsap.fromTo(
         img,
-        { yPercent: -5, scale: 1.12 },
+        // Small enough that the uncropped screenshot loses only a sliver at its edges.
+        { yPercent: -2.5, scale: 1.06 },
         {
-          yPercent: 5,
-          scale: 1.12,
+          yPercent: 2.5,
+          scale: 1.06,
           ease: "none",
           scrollTrigger: {
             trigger: img.closest("li"),

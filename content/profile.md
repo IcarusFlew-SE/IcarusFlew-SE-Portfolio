@@ -4,9 +4,9 @@ name: "Ooi Wei Herng"
 handle: "IcarusFlew"
 role: "Software Engineer"
 tagline: "A developer who aims for the sun, and tests the wings first."
-intro: "I take ideas from first prototype to a tested, measured release: a typing game that renders once a second while idle, a Spotify player that makes 87% fewer API calls in the background."
+intro: "A thriving software developer that is honing both my technical side and my pursuit of the arts."
 inscription: "Aim high · measure the wax · build · test · ship"
-story: "Phaethon borrowed the sun's chariot and couldn't hold the reins. Icarus flew too close and the wax gave way. Both are stories about ambition without measurement. The handle IcarusFlew is my reminder to aim high and still check the wax."
+story: "Phaethon borrowed the sun's chariot and couldn't hold the reins. Icarus flew too close and the wax gave way. Both are stories about ambition without measurement. My alias IcarusFlew is my reminder to aim high and still check the wax before taking flight."
 email: "samalexson1214@gmail.com"
 links:
   - label: GitHub

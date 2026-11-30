@@ -41,20 +41,13 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         {/* data-lenis-prevent: the panel scrolls natively, never the page behind it. */}
         <nav aria-label="Site" className="menu-panel" data-lenis-prevent>
           <ul className="grid gap-1">
-            {nav.map((n, i) => (
+            {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href}>
-                  <small className="text-accent font-mono text-xs tracking-widest">
-                    {String(i + 1).padStart(2, "0")}
-                  </small>
-                  {n.label}
-                </a>
+                <a href={n.href}>{n.label}</a>
               </li>
             ))}
           </ul>
-          <p className="text-muted mt-10 font-mono text-xs tracking-widest uppercase">
-            Tap the sun again to close
-          </p>
+          <p className="text-muted mt-10 text-sm">Tap the sun again to close</p>
         </nav>
       </details>
       <MenuEnhancer />

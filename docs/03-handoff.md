@@ -2,7 +2,7 @@
 
 ## State (2026-11-30)
 
-- **Design:** Renaissance redesign shipped (DESIGN.md): fresco / chiaroscuro themes on a plaster texture, Cormorant Garamond, gilt section bands, wide work cards, the sun menu, Phaethon in the hero roundel.
+- **Design:** Renaissance redesign shipped (DESIGN.md): fresco / chiaroscuro themes on a plaster texture, Cormorant Garamond, chapter headings on a gilt double rule (2026-11-30 polish, DESIGN.md section 10), wide work cards, the sun menu, Phaethon in the hero roundel.
 - **Interactive view:** sunrise loader (first visit per session), Phaethon falls down the right strip as you scroll, clouds part, a lantern follows the pointer. Static view = same page, nothing moves.
 - **Content:** profile, About, skills and two case studies (Studify, ICA) are real. Missing: location, availability, resume PDF, a third project.
 - **Quality gate:** lint, typecheck, 25 unit tests, build, size budget, 17 browser tests (axe on every page, view and theme; no-JS; toggle; loader; fall; menu; theme).

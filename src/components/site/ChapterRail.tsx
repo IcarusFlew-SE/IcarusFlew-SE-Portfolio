@@ -26,9 +26,7 @@ export function ChapterRail({ items }: { items: Item[] }) {
 
   return (
     <nav aria-label="Chapters" className="sticky top-24">
-      <p className="text-muted mb-3 font-mono text-xs tracking-widest uppercase">
-        Chapters
-      </p>
+      <p className="text-muted mb-3 text-sm">Chapters</p>
       <ol className="border-line border-l">
         {items.map((i) => (
           <li key={i.id}>
@@ -42,7 +40,7 @@ export function ChapterRail({ items }: { items: Item[] }) {
                   : "text-muted hover:text-ink border-transparent",
               )}
             >
-              <span className="text-gilt-ink w-6 shrink-0 font-mono text-xs">
+              <span className="font-display text-gilt-ink w-7 shrink-0 font-semibold">
                 {i.numeral}
               </span>
               <span className="leading-snug">{i.label}</span>

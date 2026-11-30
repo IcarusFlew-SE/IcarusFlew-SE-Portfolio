@@ -39,9 +39,11 @@ export const metadata: Metadata = {
 
 // Runs before first paint (no flash):
 // 1. a saved theme choice overrides the OS;
-// 2. the home loader shows only on the first visit per session, in the interactive view,
+// 2. the interactive view without reduced motion reserves the right strip for Phaethon's fall
+//    (.fall-room), so the page never reflows when the effects load;
+// 3. the home loader shows only on the first visit per session, in the interactive view,
 //    without reduced motion. Anything that fails falls back to "no loader".
-const headScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var q=new URLSearchParams(location.search).get("mode"),m=localStorage.getItem("mode"),c=navigator.connection;if(location.pathname!=="/"||sessionStorage.getItem("loaded")||q==="static"||(q!=="dynamic"&&m==="static")||matchMedia("(prefers-reduced-motion: reduce)").matches||(c&&c.saveData))d.classList.add("no-loader");else d.classList.add("loading")}catch(e){d.classList.add("no-loader")}})()`;
+const headScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")d.dataset.theme=t;var q=new URLSearchParams(location.search).get("mode"),m=localStorage.getItem("mode"),c=navigator.connection,s=q==="static"||(q!=="dynamic"&&m==="static"),r=matchMedia("(prefers-reduced-motion: reduce)").matches;if(!s&&!r)d.classList.add("fall-room");if(location.pathname!=="/"||sessionStorage.getItem("loaded")||s||r||(c&&c.saveData))d.classList.add("no-loader");else d.classList.add("loading")}catch(e){d.classList.add("no-loader")}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

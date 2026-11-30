@@ -37,7 +37,7 @@
   --line: light-dark(#b9b0a3, #473a32);
   --accent: light-dark(#1b4ba9, #f2744c);
   --on-accent: light-dark(#f5efe6, #110905);
-  /* Pale gilt, not solid mustard: the bands frame sections without outshouting the headline. */
+  /* Pale gilt: text selection and the sun menu's light. */
   --band: light-dark(#efe2c2, #21150e);
   --on-band: light-dark(#221811, #e4b65c);
   --gold: light-dark(#b8862f, #e4b65c);
@@ -47,6 +47,8 @@
   --sky-2: light-dark(#b8c7cf, #130b07);
   /* Kept light: the wash sits over text, so muted text must stay AA outside the lantern. */
   --lamp: light-dark(rgb(34 24 17 / 0.07), rgb(0 0 0 / 0.2));
+  /* Dark mount behind screenshots (both apps are dark-themed). */
+  --plate: light-dark(#2a1f17, #1a110b);
   --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
   --sun-size: 52px;
   --sun-top: max(10px, calc(env(safe-area-inset-top, 0px) + 10px));
@@ -124,47 +126,50 @@ body::before {
   top: 1rem;
 }
 
-/* ---------- Gilt band: section titles (double rule = the predella frame) ---------- */
-.band {
-  display: flex;
+/* ---------- Chapter heading: gilt numeral and the predella's double rule, title below ---------- */
+.chapter {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin: 3px;
-  padding: 0.9rem clamp(1rem, 4vw, 3rem);
-  background: var(--band);
-  color: var(--on-band);
-  border: 1px solid var(--gold);
-  outline: 1px solid var(--gold);
-  outline-offset: 3px;
-}
-.band > :not(svg) {
-  flex: 1;
+  column-gap: 1rem;
+  row-gap: 0.4rem;
   margin: 0;
-  text-align: center;
+}
+.chapter-num {
   font:
-    600 clamp(1.4rem, 3.2vw, 2.4rem) / 1 var(--font-cormorant),
+    600 clamp(1.25rem, 2vw, 1.6rem) / 1 var(--font-cormorant),
     serif;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-.band > svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  flex: none;
-}
-.band-num {
-  margin-right: 0.6em;
   color: var(--gilt-ink);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
 }
-.band-sm {
-  width: fit-content;
-  padding-block: 0.55rem;
+/* Two gold hairlines with a star at the end: the old band's frame, without the block. */
+.chapter-rule {
+  position: relative;
+  height: 5px;
+  border-block: 1px solid var(--gold);
+  margin-right: 0.9rem;
 }
-.band-sm > :not(svg) {
-  font-size: clamp(1.05rem, 2vw, 1.4rem);
-  padding-inline: 1rem;
+.chapter-rule > svg {
+  position: absolute;
+  right: -0.9rem;
+  top: 50%;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: -0.55rem;
+  color: var(--gold);
+}
+.chapter-title {
+  grid-column: 1 / -1;
+  font:
+    500 clamp(2.6rem, 5.2vw, 4.4rem) / 1 var(--font-cormorant),
+    serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* Case-study chapters sit in a reading column: a smaller title. */
+article .chapter-title {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.1;
 }
 
 /* ---------- Sun menu (a native <details>, so it works without JS) ---------- */
@@ -364,6 +369,15 @@ html.falling .roundel-figure {
   border-radius: 50%;
   text-decoration: none;
 }
+/* Sits just under the roundel's ring; on one-column layouts the roundel itself leads down. */
+.scroll-badge {
+  margin-top: 0.25rem;
+}
+@media (max-width: 63.99rem) {
+  .scroll-badge {
+    display: none;
+  }
+}
 .scroll-badge > svg {
   position: absolute;
   inset: 0;
@@ -423,9 +437,10 @@ html[data-view="dynamic"] .spin {
   opacity: 1;
 }
 
-/* Wide screens: content leaves a right-hand strip clear for the fall. */
+/* Wide screens, interactive view only: content leaves a right-hand strip clear for the fall.
+   Static, reduced-motion and no-JS visitors get the full width. */
 @media (min-width: 60rem) {
-  .rail {
+  html.fall-room .rail {
     padding-right: 27vw;
   }
 }
@@ -501,22 +516,36 @@ html.loading .sun-menu > summary {
   }
 }
 
-/* Interactive view: sections rise into place as they enter. Scroll-driven, no JS; where
-   unsupported, or under reduced motion, everything is simply there. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-view="dynamic"] .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 5% entry 45%;
-    }
-  }
+/* The one page-load moment: as the loader's sun lands in the menu, the headline and intro rise.
+   Uses `translate` (not transform) so gsap's scroll drift on #hero-title never conflicts.
+   While loading they wait hidden, with the same 3.4 s safety net as the sun menu. */
+html.loading :is(#hero-title, .hero-intro) {
+  animation: sun-wait 3.4s step-end both;
 }
-@keyframes reveal {
+html.landing #hero-title {
+  animation: land 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+html.landing .hero-intro {
+  animation: land 1100ms cubic-bezier(0.2, 0.7, 0.2, 1) 180ms backwards;
+}
+@keyframes land {
   from {
     opacity: 0;
-    transform: translateY(36px);
+    translate: 0 0.5em;
   }
+}
+
+/* Work card: the screenshot sits on a dark mount (the plate) and is never cropped. */
+.plate {
+  background: var(--plate);
+}
+/* Centred grid items shrink to content; the picture must keep the cell's width. */
+.plate > picture {
+  width: 100%;
+}
+.card:hover:not(:focus-visible) {
+  outline: 1px solid var(--gold);
+  outline-offset: 5px;
 }
 
 /* Painting frame: a hairline, a gap, a gold rule (the band's double rule, for images). */
@@ -623,6 +652,26 @@ html[data-view="dynamic"] .clock-colon {
   50% {
     opacity: 0.2;
   }
+}
+
+/* ---------- Theme toggle glyph: sun (light), crescent (dark), half disc (follow the device) ---------- */
+.theme-glyph {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+}
+.theme-light {
+  background: #e4b65c;
+  border-color: #a87423;
+}
+.theme-dark {
+  border: 0;
+  box-shadow: inset 0.24rem -0.12rem 0 0 currentColor;
+}
+.theme-system {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
 
 /* ---------- Interactive view, tier 2+: altimeter hanging from the sun ---------- */

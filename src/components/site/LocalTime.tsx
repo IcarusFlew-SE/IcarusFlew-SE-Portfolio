@@ -36,7 +36,10 @@ export function LocalTime({ timeZone }: { timeZone: string }) {
     <span className="inline-flex items-center gap-2">
       {/* The sun/moon glyph doubles as the separator, so a wrapped line never starts with "/". */}
       <span aria-hidden="true" className={c.day ? "clock-sun" : "clock-moon"} />
-      <time dateTime={new Date(minute * 60_000).toISOString()}>
+      <time
+        className="tabular-nums"
+        dateTime={new Date(minute * 60_000).toISOString()}
+      >
         {h}
         <span className="clock-colon">:</span>
         {m} {c.offset}

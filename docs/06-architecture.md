@@ -71,7 +71,7 @@ Images inside a case-study body: put the file in `public/` and name its size, e.
 | `site/MenuEnhancer`           | client | Esc closes the menu and returns focus; links close it; page inert while open |
 | `site/ThemeToggle`            | client | Auto / Light / Dark, saved in `localStorage.theme`                           |
 | `site/Roundel`                | server | Sky, clouds, inscription ring, Phaethon at rest (`<picture>`, AVIF/WebP)     |
-| `site/Ornaments`              | server | `Sun`, `Star`, `Band` (gilt section title)                                   |
+| `site/Ornaments`              | server | `Sun`, `Star`, `ChapterHeading` (numeral, gilt rule, title)                  |
 | `site/Loader`                 | client | First-visit counter + sunrise; SSR'd markup, driven after hydration          |
 | `site/CopyEmail`              | client | Copy button with a live "Copied" state                                       |
 | `site/SiteFooter`             | server | Emblem, nav, links, credit, the fall counter slot                            |
