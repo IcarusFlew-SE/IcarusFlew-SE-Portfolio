@@ -31,7 +31,7 @@ pnpm dev                       # http://localhost:3000, live reload while you ed
 1. **Content P0** (owner, in parallel with 2-3). Tagline, about, 3-4 projects. Rules: `05-content.md`.
 2. **Workspace layout (phase 2b).** In `DynamicView`: hub + project nodes, side preview on hover/focus, arrow-key navigation, hint line, reset button (interaction model: `DESIGN.md` section 5). DOM + CSS only, no libraries yet. Done when: keyboard and mouse both work, axe passes, reduced motion = no movement.
 3. **Spring model + inspector (phase 3).** One spring config (`src/lib/motion.ts`), node lean, slide-over inspector that shows the case study and links to `/work/[slug]/`. `Esc` closes and returns focus.
-4. **Cards + thumbnails.** Add `thumbnail` (+ alt) and `duration` to the project schema; render home cards and the case-study meta strip (DESIGN.md section 4).
+4. **Cards + thumbnails (done 2026-11-30).** Added `thumbnail` (+ alt) and `duration` to the project schema; render home cards and the case-study meta strip (DESIGN.md section 4).
 5. **JS budget in CI.** Fail the build if the static view's JS grows past a set size; record the baseline first.
 6. Then scroll store + Lenis, atmosphere layer, water, 3D hero (see `01-plan.md`).
 

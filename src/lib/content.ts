@@ -49,12 +49,27 @@ const profileSchema = z.object({
 // Every number needs a source so nothing shown is invented. Source is never rendered.
 const sourced = { value: text, source: text };
 
+// Static hosting cannot resize images, so each thumbnail is pre-exported to public/
+// as `${src}-${w}.avif` and `${src}-${w}.webp` for every width below.
+export const THUMBNAIL_WIDTHS = [800, 1600] as const;
+const thumbnail = z.object({
+  src: z
+    .string()
+    .regex(/^\/[a-z0-9/-]+$/, "path under public/ without extension"),
+  alt: text,
+  // Size of the largest export; sets the aspect ratio so nothing shifts on load.
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+
 const projectSchema = z.object({
   title: text,
   tag: z.string().regex(/^[A-Z0-9]{2,8}$/, "2-8 uppercase letters or digits"),
   summary: text,
   role: text,
   period: text,
+  duration: text.optional(),
+  thumbnail: thumbnail.optional(),
   order: z.number().int(),
   stack: z.array(text).min(1),
   links: z.array(link).default([]),
@@ -105,15 +120,41 @@ export function getProfile(): Profile {
   );
 }
 
+// Body images name their size in the file, e.g. `shot-1505x907.webp`, so the
+// browser reserves the space before the image loads (no layout shift).
+export function imageSize(src: string) {
+  const m = /-(\d+)x(\d+)\.\w+$/.exec(src);
+  return m ? { width: Number(m[1]), height: Number(m[2]) } : {};
+}
+
+export function thumbnailFiles(src: string): string[] {
+  return THUMBNAIL_WIDTHS.flatMap((w) =>
+    ["avif", "webp"].map((ext) => `${src}-${w}.${ext}`),
+  );
+}
+
 export function getProjects(): Project[] {
   const dir = path.join(CONTENT_DIR, "projects");
-  return fs
+  const projects = fs
     .readdirSync(dir)
     .filter((f) => f.endsWith(".md"))
     .map((f) =>
       parseProject(f.slice(0, -3), fs.readFileSync(path.join(dir, f), "utf8")),
     )
     .sort((a, b) => a.order - b.order);
+  // A missing export would ship a broken image; fail the build instead.
+  for (const p of projects) {
+    const missing = p.thumbnail
+      ? thumbnailFiles(p.thumbnail.src).filter(
+          (f) => !fs.existsSync(path.join(process.cwd(), "public", f)),
+        )
+      : [];
+    if (missing.length)
+      throw new Error(
+        `projects/${p.slug}.md: thumbnail files missing in public/: ${missing.join(", ")}`,
+      );
+  }
+  return projects;
 }
 
 export function getProject(slug: string): Project | undefined {

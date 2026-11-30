@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getProfile, getProjects, parseProject } from "./content";
+import {
+  getProfile,
+  getProjects,
+  imageSize,
+  parseProject,
+  thumbnailFiles,
+} from "./content";
 
 const sections = `
 ## Problem & Constraints
@@ -59,6 +65,41 @@ describe("parseProject", () => {
     expect(() => parseProject("My_Project", project(valid))).toThrow(
       /kebab-case/,
     );
+  });
+});
+
+describe("thumbnail and duration", () => {
+  const thumb = (src: string, alt = "A") =>
+    `${valid}\nduration: 4 months\nthumbnail: { src: "${src}", alt: "${alt}", width: 1600, height: 800 }`;
+
+  it("accepts a public path without extension", () => {
+    const p = parseProject("x", project(thumb("/work/x/cover")));
+    expect(p.duration).toBe("4 months");
+    expect(p.thumbnail).toMatchObject({ src: "/work/x/cover", width: 1600 });
+    expect(thumbnailFiles("/work/x/cover")).toEqual([
+      "/work/x/cover-800.avif",
+      "/work/x/cover-800.webp",
+      "/work/x/cover-1600.avif",
+      "/work/x/cover-1600.webp",
+    ]);
+  });
+
+  it("rejects an extension, a relative or external path, and empty alt", () => {
+    for (const src of ["/work/x/cover.png", "work/x/cover", "https://x.com/a"])
+      expect(() => parseProject("x", project(thumb(src)))).toThrow(/public/);
+    expect(() =>
+      parseProject("x", project(thumb("/work/x/cover", " "))),
+    ).toThrow();
+  });
+});
+
+describe("imageSize", () => {
+  it("reads WxH from the file name, or nothing", () => {
+    expect(imageSize("/a/shot-1505x907.webp")).toEqual({
+      width: 1505,
+      height: 907,
+    });
+    expect(imageSize("/a/shot.webp")).toEqual({});
   });
 });
 

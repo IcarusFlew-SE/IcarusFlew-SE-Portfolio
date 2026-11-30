@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Markdown } from "@/components/Markdown";
+import { Thumbnail } from "@/components/Thumbnail";
 import { getProject, getProjects } from "@/lib/content";
 
 // Static export: only slugs from /content/projects exist; anything else is a 404.
@@ -38,8 +39,14 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
         <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-1 font-mono text-xs">
           <dt className="opacity-70">Role</dt>
           <dd>{project.role}</dd>
-          <dt className="opacity-70">Period</dt>
+          <dt className="opacity-70">Year</dt>
           <dd>{project.period}</dd>
+          {project.duration && (
+            <>
+              <dt className="opacity-70">Duration</dt>
+              <dd>{project.duration}</dd>
+            </>
+          )}
           <dt className="opacity-70">Stack</dt>
           <dd>{project.stack.join(", ")}</dd>
         </dl>
@@ -56,6 +63,11 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
               </li>
             ))}
           </ul>
+        )}
+        {project.thumbnail && (
+          <div className="mt-8">
+            <Thumbnail image={project.thumbnail} eager />
+          </div>
         )}
       </header>
 

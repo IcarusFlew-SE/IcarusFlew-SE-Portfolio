@@ -32,6 +32,29 @@ for (const { name, path, ready } of pages) {
   }
 }
 
+test("images load, with no broken files", async ({ page }) => {
+  for (const path of [
+    "/?mode=static",
+    ...getProjects().map((p) => `/work/${p.slug}/`),
+  ]) {
+    await page.goto(path);
+    for (const img of await page.locator("main img").all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect
+        .poll(
+          () =>
+            img.evaluate(
+              (el: HTMLImageElement) => el.complete && el.naturalWidth,
+            ),
+          {
+            message: `${path} ${await img.getAttribute("src")}`,
+          },
+        )
+        .toBeGreaterThan(0);
+    }
+  }
+});
+
 test("pages work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();

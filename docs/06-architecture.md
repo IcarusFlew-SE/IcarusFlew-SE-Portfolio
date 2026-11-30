@@ -17,21 +17,25 @@ content/*.md  ->  src/lib/content.ts  ->  src/app/**/page.tsx  ->  out/*.html
 | `content/profile.md`         | Who you are    | `name`, `role`, `tagline`, `email`; body = About                                     |
 |                              | Optional       | `location`, `availability`, `links`, `resume`, `experience`, `skills`                |
 | `content/projects/<slug>.md` | One case study | `title`, `tag`, `summary`, `role`, `period`, `order`, `stack`; body = the 4 sections |
-|                              | Optional       | `links`, `highlight`, `constraints`, `tradeoffs`, `metrics`                          |
+|                              | Optional       | `links`, `duration`, `thumbnail`, `highlight`, `constraints`, `tradeoffs`, `metrics` |
 
-Template with every field explained: `content/projects/project-one.md`. Writing rules: `05-content.md`.
+Worked example: `content/projects/project-one.md` (Studify). Writing rules: `05-content.md`.
 
 Why each project field exists (it feeds a planned view):
 
-| Field         | Shown in                                                          |
-| ------------- | ----------------------------------------------------------------- |
-| `tag`         | Workspace node label, case-study header                           |
-| `summary`     | Home list, workspace preview, page description for search engines |
-| `highlight`   | Case-study hero number ("4 hours, to reconcile...")               |
-| `constraints` | Chips under Problem                                               |
-| `tradeoffs`   | Choice + cost list under Architecture                             |
-| `metrics`     | Outcome numbers; workspace preview                                |
-| `order`       | List and node order                                               |
+| Field         | Shown in                                                                                                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tag`         | Workspace node label, case-study header                                                                                                                                                                               |
+| `summary`     | Home list, workspace preview, page description for search engines                                                                                                                                                     |
+| `highlight`   | Case-study hero number ("4 hours, to reconcile...")                                                                                                                                                                   |
+| `constraints` | Chips under Problem                                                                                                                                                                                                   |
+| `tradeoffs`   | Choice + cost list under Architecture                                                                                                                                                                                 |
+| `metrics`     | Outcome numbers; workspace preview                                                                                                                                                                                    |
+| `order`       | List and node order                                                                                                                                                                                                   |
+| `duration`    | Case-study meta strip (Role, Year, Duration, Stack)                                                                                                                                                                   |
+| `thumbnail`   | Home card and case-study header. `src` = path under `public/` without extension; export `<src>-800` and `<src>-1600` as `.avif` and `.webp`; `width`/`height` = the 1600 export. The build fails if a file is missing |
+
+Images inside a case-study body: put the file in `public/` and name its size, e.g. `shot-1505x907.webp`, so the page reserves space before it loads.
 
 ## Controller: `src/lib/content.ts`
 

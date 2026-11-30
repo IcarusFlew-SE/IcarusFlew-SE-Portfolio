@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Markdown } from "@/components/Markdown";
 import { ExperienceRoot } from "@/components/experience/ExperienceRoot";
 import { ModeToggle } from "@/components/experience/ModeToggle";
+import { Thumbnail } from "@/components/Thumbnail";
 import { getProfile, getProjects } from "@/lib/content";
 
 const nav = [
@@ -59,16 +60,25 @@ export default function Home() {
               Selected work
             </h2>
             <ol className="border-line mt-8 border-t">
-              {projects.map((p) => (
+              {projects.map((p, i) => (
                 <li key={p.slug} className="border-line border-b">
+                  {/* Card anatomy (DESIGN.md 4): eyebrow, title, outcome, thumbnail; one link. */}
                   <Link href={`/work/${p.slug}/`} className="group block py-6">
-                    <span className="font-display group-hover:text-accent text-2xl">
+                    <span className="text-accent block font-mono text-xs">
+                      {p.tag}
+                    </span>
+                    <span className="font-display group-hover:text-accent mt-1 block text-2xl">
                       {p.title}
                     </span>
                     <span className="mt-2 block">{p.summary}</span>
                     <span className="mt-2 block font-mono text-xs opacity-70">
                       {p.period} / {p.stack.join(", ")}
                     </span>
+                    {p.thumbnail && (
+                      <span className="mt-6 block">
+                        <Thumbnail image={p.thumbnail} eager={i === 0} />
+                      </span>
+                    )}
                   </Link>
                 </li>
               ))}
