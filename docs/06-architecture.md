@@ -1,0 +1,71 @@
+# 06 - Architecture
+
+How the site is built, in Model-View-Controller terms. Static site: everything below runs at **build time** unless marked _browser_.
+
+```
+content/*.md  ->  src/lib/content.ts  ->  src/app/**/page.tsx  ->  out/*.html
+  (Model)          (validate + load)        (View)                 (static files)
+                   (Controller)
+                                           + client islands (browser): springs, scroll, canvas
+                                             share state through one zustand store
+```
+
+## Model: the content (what you fill in)
+
+| File                         | Holds          | Must-have fields                                                                     |
+| ---------------------------- | -------------- | ------------------------------------------------------------------------------------ |
+| `content/profile.md`         | Who you are    | `name`, `role`, `tagline`, `email`; body = About                                     |
+|                              | Optional       | `location`, `availability`, `links`, `resume`, `experience`, `skills`                |
+| `content/projects/<slug>.md` | One case study | `title`, `tag`, `summary`, `role`, `period`, `order`, `stack`; body = the 4 sections |
+|                              | Optional       | `links`, `highlight`, `constraints`, `tradeoffs`, `metrics`                          |
+
+Template with every field explained: `content/projects/project-one.md`. Writing rules: `05-content.md`.
+
+Why each project field exists (it feeds a planned view):
+
+| Field         | Shown in                                                          |
+| ------------- | ----------------------------------------------------------------- |
+| `tag`         | Workspace node label, case-study header                           |
+| `summary`     | Home list, workspace preview, page description for search engines |
+| `highlight`   | Case-study hero number ("4 hours, to reconcile...")               |
+| `constraints` | Chips under Problem                                               |
+| `tradeoffs`   | Choice + cost list under Architecture                             |
+| `metrics`     | Outcome numbers; workspace preview                                |
+| `order`       | List and node order                                               |
+
+## Controller: `src/lib/content.ts`
+
+- Reads markdown, checks it against zod schemas, returns typed data.
+- Fails the build with the file name and the broken field. Bad content never ships.
+- Enforces honesty: every number (`highlight`, `metrics`) needs a `source`.
+- `generateStaticParams` turns each project file into a page; unknown URLs are 404.
+
+## View: pages and components
+
+| Route                    | Shows                                                   | Status       |
+| ------------------------ | ------------------------------------------------------- | ------------ |
+| `/`                      | Hero, selected work, about, experience, skills, contact | Built (HTML) |
+| `/work/[slug]/`          | Full case study                                         | Built (HTML) |
+| `/` enhanced (_browser_) | Node workspace, preview, inspector, Cmd+K               | Phase 5      |
+
+The HTML version of `/` is the Reader Mode: same data, no effects.
+
+## Interaction layer (_browser_, later phases)
+
+| Piece                         | Library               | Reads                          | Writes                     |
+| ----------------------------- | --------------------- | ------------------------------ | -------------------------- |
+| Capability tier               | none (feature checks) | reduced motion, save-data, GPU | store `tier`               |
+| Smooth scroll                 | lenis                 | -                              | store `scroll`, `velocity` |
+| Scroll timelines              | gsap                  | store                          | DOM                        |
+| Springs, inspector, node lean | motion                | spring config                  | DOM                        |
+| Hero object, water            | r3f / three           | store                          | canvas                     |
+
+One store (`zustand`), one spring config, one canvas. Client components never read content files; pages pass them plain data as props.
+
+## Must-haves before launch
+
+1. P0 content filled (`05-content.md`).
+2. Every page works with JS off and passes axe.
+3. Keyboard: every action reachable, focus visible, `Esc` closes overlays.
+4. Reduced motion: no travel, same content.
+5. CI green: lint, typecheck, test, build.

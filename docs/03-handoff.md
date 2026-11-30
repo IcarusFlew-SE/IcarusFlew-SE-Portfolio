@@ -1,24 +1,31 @@
 # 03 - Handoff
 
-## State
+## State (2026-11-30)
 
-Scaffold builds. Nothing committed or pushed. Placeholder content only (`[Your Name]`, `[Your Role]`).
+- Phases 0 and 1 built. Home page and `/work/[slug]/` render from `content/`. All content is `[Placeholder]`.
+- Quality gate (local and CI): lint, typecheck, unit tests (vitest), build, accessibility + no-JS tests (Playwright + axe).
+- Audit fixes applied: no broken image in the template, `http(s)`-only links, dark mode without JS, e2e tests.
+- Last commit: scaffold only. Everything since is uncommitted.
 
 ## Before first push
 
-1. Owner approves the first commit (suggested: `chore: scaffold Next.js static portfolio`). Commit `AGENTS.md` too (see review notes).
-2. Confirm git author name/email (owner said "Icarus"; current git config differs).
-3. GitHub: Settings > Pages > Source = **GitHub Actions**. Default branch must be `main`.
+1. Owner approves the commit(s). Suggested split:
+   - `feat: content model, home and case-study pages`
+   - `test: axe accessibility and no-JS e2e tests`
+   - `docs: plan, architecture, references`
+2. GitHub: Settings > Pages > Source = **GitHub Actions**. Default branch `main`.
 
-## Next: build step 1
+## Next (phase 1b, owner input needed)
 
-1. `content/` folder + zod schema for a project (fields mirror the 4 sections) + loader using gray-matter.
-2. `/work/[slug]` pages via `generateStaticParams` (and `dynamicParams = false`).
-3. Reader Mode as a plain route (`/reader`), no JS needed.
-4. One sample project file marked `[Placeholder]`; unit test for the schema.
-5. Add lint, typecheck and test to the CI workflow before the deploy job.
+1. Fill `content/profile.md`: name, role, tagline, real email, links, about.
+2. Write 3-4 case studies (copy `project-one.md`, rules in `05-content.md`). Delete `project-one.md` after.
+3. Add `public/resume.pdf` and uncomment `resume` in `profile.md`.
+4. Then P1: theme toggle (writes `localStorage.theme`; the head script and CSS already handle it), styled 404, Open Graph image.
 
-## Housekeeping
+## Then phase 2
 
-- Playwright: install Chromium only (`pnpm exec playwright install chromium`).
-- Remove deps still unused at launch.
+Canvas shell in the root layout, capability tier detection into the zustand store, JS size budget in CI.
+
+## Every change
+
+Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e` before committing. New page routes are covered by e2e automatically only if they are project pages; add other routes to `e2e/a11y.e2e.ts`.

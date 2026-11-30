@@ -1,54 +1,50 @@
 # 04 - Review notes
 
-Each item: the problem in one line, what to do, and why. "Decide at" = the build step where it must be settled.
+Open risks and how to handle them. "When" = the phase where it must be settled (see `01-plan.md`).
 
-## AGENTS.md
+## Local-only files
 
-**What:** Next.js writes this file when you run `next dev`. It tells AI agents to read the docs bundled in `node_modules/next/dist/docs/`, because this Next.js is newer than their training.
-**Action:** keep it and commit it. Never hand-edit it. `CLAUDE.md` already imports it.
-**Why:** deleting it does nothing; `next dev` writes it back. It costs no runtime and prevents agents from using old Next.js APIs.
+`AGENTS.md` (written by `next dev`, points AI tools at the bundled Next.js docs), `CLAUDE.md`, `.claude/` and `.impeccable/` are the owner's AI-tooling files. They are gitignored: they stay on the owner's machine and never reach the repo.
 
-## Technical issues
+## Decisions made
 
-| #   | Issue                                                      | Recommended action                                                                              | Why (plain English)                                                                                                                                  | Decide at |
-| --- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| 1   | Three animation libraries (gsap, motion, lenis)            | Keep `motion` for springs and `lenis` for smooth scroll. Remove `gsap`.                         | The plan wants one spring model. Two animation engines means two mental models and a bigger bundle.                                                  | 3         |
-| 2   | No markdown renderer                                       | Use `react-markdown` in server components only.                                                 | `gray-matter` only reads the header of a file, not the body. Rendering on the server adds zero browser JS. MDX is more power than case studies need. | 1         |
-| 3   | Inspector needs URL state, but there is no server          | Make `/work/[slug]` the real page. The inspector is a client add-on that links to it.           | Every case study gets a shareable URL that works without JS. The slide-over just becomes a nicer way to show the same page.                          | 5         |
-| 4   | Reader Mode must work without JS                           | Make the home page's no-JS version _be_ Reader Mode (see S1).                                   | One page to build and test instead of two.                                                                                                           | 1         |
-| 5   | `save-data` check is missing in Safari/Firefox             | Start every visitor at tier 0. Upgrade only after checks pass. Missing API = do not upgrade.    | Safe by default: a failed check can only make the site simpler, never broken.                                                                        | 2         |
-| 6   | Canvas must persist across pages                           | Mount it once in the root layout.                                                               | Layouts stay mounted when you navigate; pages do not.                                                                                                | 2         |
-| 7   | No performance gate                                        | Add a size budget now (fail CI if JS grows past a limit). Add Lighthouse CI at step 9.          | Catching a heavy import on day 10 is cheap; finding it on day 60 is not.                                                                             | 2         |
-| 8   | Smooth scroll can break keyboard, anchors and find-in-page | Do not start Lenis at tier 0 or under reduced motion. Test Tab, `#anchor` links and Ctrl+F.     | Smooth scroll takes over the native scroll. Accessibility must not depend on it.                                                                     | 3         |
-| 9   | Real-phone testing                                         | Pick one mid-range Android phone now. Record results in `docs/`.                                | Desktop DevTools throttling hides real GPU and thermal limits.                                                                                       | 2         |
-| 10  | Unverifiable metrics                                       | Every number in a case study needs a source note (commit, report or screenshot) kept privately. | An invented or unprovable metric hurts trust more than having no number.                                                                             | 7         |
-| 11  | Local Node 25 is not LTS                                   | Install Node 24 LTS locally to match CI.                                                        | Same version locally and in CI avoids "works on my machine" bugs.                                                                                    | Now       |
-| 12  | Git author differs from the owner's name                   | Set `git config user.name` before the first commit.                                             | Commit history is permanent once pushed.                                                                                                             | Now       |
+| Decision            | Result                                                                                              |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Node version        | Node 26 Active LTS locally and in CI (Node 24 is maintenance-only; winget only had an old 24 patch) |
+| Animation libraries | Keep all (gsap, motion, lenis, three, r3f, drei, zustand). Roles split below so they never overlap  |
+| Markdown            | `react-markdown`, server-only, zero browser JS                                                      |
+| Content first       | Interactive work (loader, Reader Mode, 3D, water) waits until P0 content is real                    |
+| CI quality gate     | lint, typecheck, test, build, e2e (axe + no-JS) run before every deploy                             |
+| Theme               | CSS `light-dark()` follows the OS with no JS; a saved choice (`localStorage.theme`) overrides it    |
+| Static test server  | `serve` (dev only): Node has no built-in static server, and tests must hit the real `out/`          |
 
-## Simplify the codebase (noise)
+## Library roles (one job each)
 
-| #   | Action                                                                                                     | Status   | Why                                                                                                                     |
-| --- | ---------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| C1  | Remove the `start` script                                                                                  | Done     | `next start` runs a server; a static export has none. It would only confuse.                                            |
-| C2  | Replace the starter README                                                                                 | Done     | It described the template, not this project.                                                                            |
-| C3  | Add `.prettierignore` (lockfile, build output)                                                             | Done     | `pnpm format` should not rewrite generated files.                                                                       |
-| C4  | Uninstall `three`, `@react-three/*`, `@types/three`, `lenis`, `motion`, `zustand`, `gsap` until their step | Proposed | Unused packages slow installs, create update noise and make early decisions for you. Reinstalling later is one command. |
-| C5  | Remove `gsap` permanently                                                                                  | Proposed | See issue 1.                                                                                                            |
+| Library                  | Owns                                                         | Never used for                      |
+| ------------------------ | ------------------------------------------------------------ | ----------------------------------- |
+| `lenis`                  | Smooth scroll                                                | Animation                           |
+| `gsap` (+ ScrollTrigger) | Scroll-driven timelines and pinned sequences                 | Hover/press micro-interactions      |
+| `motion`                 | Component springs, layout and page transitions, gestures     | Scroll timelines                    |
+| `zustand`                | One shared store: scroll, velocity, pointer, capability tier | Content or server data              |
+| `three` + r3f + drei     | The single WebGL canvas                                      | Anything readable (text stays HTML) |
 
-Kept on purpose: `clsx`, `gray-matter`, `zod` (needed at step 1), vitest/Playwright/axe (tests start at step 1), the scaffold's ESLint and TypeScript configs (standard, no noise).
+Keep one spring config (`src/lib/motion.ts`) that both gsap and motion read, so everything moves with the same feel.
 
-## Cut scope (the plan)
+## Risks
 
-The UI is ambitious. These cuts keep the design goal and remove extra work.
+| #   | Risk                                              | Action                                                                    | Why                                                         | When     |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- |
+| 1   | Inspector needs URL state, but there is no server | `/work/[slug]` is the real page; the inspector is an add-on that shows it | Every case study stays shareable and works without JS       | Phase 5  |
+| 2   | Reader Mode duplicates the home page              | Make the no-JS home page _be_ Reader Mode                                 | One page to build and test, not two                         | Phase 2  |
+| 3   | `save-data` API missing in Safari/Firefox         | Start at tier 0; upgrade only after checks pass                           | A failed check can only make the site simpler, never broken | Phase 2  |
+| 4   | Canvas must persist across pages                  | Mount it once in the root layout                                          | Layouts stay mounted on navigation; pages do not            | Phase 2  |
+| 5   | No performance gate                               | JS size budget in CI from phase 2; Lighthouse CI before launch            | A heavy import is cheap to catch early                      | Phase 2  |
+| 6   | Smooth scroll can break keyboard, anchors, Ctrl+F | No Lenis at tier 0 or reduced motion; test Tab and `#links`               | Accessibility must not depend on effects                    | Phase 3  |
+| 7   | Bundle weight from 7 effect libraries             | Load each only inside the component that uses it, via `next/dynamic`      | Visitors on tier 0 should download none of them             | Phase 2+ |
+| 8   | Real-phone testing                                | Pick one mid-range Android phone; log results in `docs/`                  | Desktop throttling hides GPU and heat limits                | Phase 2  |
+| 9   | Fluid sim cost                                    | Pointer-trail water first; sim only if budgets pass                       | Highest cost and risk item                                  | Phase 4  |
+| 10  | Unverifiable metrics                              | Schema requires a `source` for every metric                               | An unprovable number hurts trust more than none             | Content  |
 
-| #   | Cut                                                                                                | Why                                                                                                        |
-| --- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| S1  | **Reader Mode = the tier 0 home page.** No separate route or toggle.                               | The HTML-first page already is a flat index. Building it twice doubles the work.                           |
-| S2  | **Three tiers, not four:** static, light (CSS 3D + cheap ripple), full.                            | Each tier is a separate path to build and test. Tier 1 and 2 differ too little to justify their own path.  |
-| S3  | **One navigation idea.** Choose the node workspace _or_ the CSS 3D orbit, not both.                | Two ways to browse the same 3-4 projects confuses visitors and doubles interaction and accessibility work. |
-| S4  | **One WebGL hero object**, not "one or two".                                                       | Ship one well. A second can come after launch.                                                             |
-| S5  | **Drop the loader (step 8)**, or make it post-launch.                                              | A static site should paint instantly. A loader delays the "30-second proof" and can hurt LCP.              |
-| S6  | **Fluid sim is out of v1.** Pointer-trail water only.                                              | Highest cost and risk. Add it only if step 9 budgets still pass with room to spare.                        |
-| S7  | **Interactive proof (step 7) is optional per project.** Ship a strong diagram or screenshot first. | One real demo beats four half-built ones.                                                                  |
+## Codebase cleanup done
 
-If S1-S7 are accepted, update `01-plan.md` and `CLAUDE.md` rule 5.
+Removed `start` script (no server in static export), replaced the starter README, added `.prettierignore`, formatted everything once so later diffs stay clean.
