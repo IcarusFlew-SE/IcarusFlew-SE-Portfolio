@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  CASE_STUDY_SECTIONS,
   getProfile,
   getProjects,
-  imageSize,
   parseProject,
+  splitChapters,
   thumbnailFiles,
 } from "./content";
+import { imageSize } from "./images";
 
 const sections = `
 ## Problem & Constraints
@@ -65,6 +67,28 @@ describe("parseProject", () => {
     expect(() => parseProject("My_Project", project(valid))).toThrow(
       /kebab-case/,
     );
+  });
+});
+
+describe("splitChapters", () => {
+  it("splits on ## headings, keeps the intro, ignores ### and inline ##", () => {
+    const r = splitChapters(
+      "Lead\n\n## Problem & Constraints\nA ## b\n### Sub\nc\n## Next\n",
+    );
+    expect(r.intro).toBe("Lead");
+    expect(r.chapters).toEqual([
+      {
+        id: "problem-constraints",
+        title: "Problem & Constraints",
+        body: "A ## b\n### Sub\nc",
+      },
+      { id: "next", title: "Next", body: "" },
+    ]);
+  });
+
+  it("gives every real project its four chapters", () => {
+    for (const p of getProjects())
+      expect(p.chapters.map((c) => c.title)).toEqual([...CASE_STUDY_SECTIONS]);
   });
 });
 

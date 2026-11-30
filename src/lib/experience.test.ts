@@ -31,20 +31,13 @@ describe("detectTier", () => {
 });
 
 describe("resolveMode", () => {
-  it("defaults to dynamic on capable devices, static at tier 0", () => {
-    expect(resolveMode({ param: null, saved: null, tier: 2 })).toBe("dynamic");
-    expect(resolveMode({ param: null, saved: null, tier: 0 })).toBe("static");
+  it("defaults to the interactive view", () => {
+    expect(resolveMode({ param: null, saved: null })).toBe("dynamic");
   });
 
   it("URL beats saved choice beats default; invalid values are ignored", () => {
-    expect(resolveMode({ param: "static", saved: "dynamic", tier: 3 })).toBe(
-      "static",
-    );
-    expect(resolveMode({ param: null, saved: "dynamic", tier: 0 })).toBe(
-      "dynamic",
-    );
-    expect(resolveMode({ param: "junk", saved: "junk", tier: 3 })).toBe(
-      "dynamic",
-    );
+    expect(resolveMode({ param: "static", saved: "dynamic" })).toBe("static");
+    expect(resolveMode({ param: null, saved: "static" })).toBe("static");
+    expect(resolveMode({ param: "junk", saved: "junk" })).toBe("dynamic");
   });
 });

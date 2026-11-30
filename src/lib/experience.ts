@@ -24,15 +24,15 @@ export function detectTier(e: Env): Tier {
 const isMode = (v: string | null): v is Mode =>
   v === "static" || v === "dynamic";
 
-// URL (?mode=) beats a saved choice, which beats the device default.
+// URL (?mode=) beats a saved choice; otherwise the interactive view, on every device.
+// Weak devices still get it: Effects degrades by itself (no fall under reduced motion).
 export function resolveMode(o: {
   param: string | null;
   saved: string | null;
-  tier: Tier;
 }): Mode {
   if (isMode(o.param)) return o.param;
   if (isMode(o.saved)) return o.saved;
-  return o.tier > 0 ? "dynamic" : "static";
+  return "dynamic";
 }
 
 function readEnv(): Env {
@@ -59,14 +59,20 @@ type ExperienceState = {
   ready: boolean;
   mode: Mode;
   tier: Tier;
+  // Written every frame by Effects and read with getState() in render loops (never selected
+  // by React components, so they cause no re-renders).
+  clouds: number; // 0 closed .. 1 parted
+  pointer: { x: number; y: number }; // 0..1 across the viewport
   setMode: (mode: Mode) => void;
 };
 
-// Shared interaction state. Later phases add scroll, velocity and pointer here.
+// Shared interaction state: the view, the device tier, and live scroll/pointer values.
 export const useExperience = create<ExperienceState>((set) => ({
   ready: false,
   mode: "static",
   tier: 0,
+  clouds: 0,
+  pointer: { x: 0.5, y: 0.5 },
   setMode: (mode) => {
     try {
       localStorage.setItem("mode", mode);
@@ -87,6 +93,6 @@ export function initExperience() {
   useExperience.setState({
     ready: true,
     tier,
-    mode: resolveMode({ param, saved, tier }),
+    mode: resolveMode({ param, saved }),
   });
 }

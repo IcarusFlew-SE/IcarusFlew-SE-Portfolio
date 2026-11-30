@@ -1,17 +1,25 @@
-import { THUMBNAIL_WIDTHS, type Project } from "@/lib/content";
+import type { Project } from "@/lib/content";
+import { THUMBNAIL_WIDTHS } from "@/lib/images";
 
 type Props = {
   image: NonNullable<Project["thumbnail"]>;
   // true for the image likely in the first screen (it is the LCP candidate).
   eager?: boolean;
+  className?: string;
+  sizes?: string;
 };
 
-// Server component, no JS. Reading column is max-w-3xl (768px) minus padding.
-const sizes = "(min-width: 768px) 720px, calc(100vw - 3rem)";
+// Server component, no JS. Default size: the case-study reading column (max-w-3xl minus padding).
+const DEFAULT_SIZES = "(min-width: 768px) 720px, calc(100vw - 3rem)";
 const srcSet = (src: string, ext: string) =>
   THUMBNAIL_WIDTHS.map((w) => `${src}-${w}.${ext} ${w}w`).join(", ");
 
-export function Thumbnail({ image, eager = false }: Props) {
+export function Thumbnail({
+  image,
+  eager = false,
+  className = "border-line block h-auto w-full rounded border",
+  sizes = DEFAULT_SIZES,
+}: Props) {
   const largest = THUMBNAIL_WIDTHS[THUMBNAIL_WIDTHS.length - 1];
   return (
     <picture>
@@ -30,7 +38,7 @@ export function Thumbnail({ image, eager = false }: Props) {
         loading={eager ? "eager" : "lazy"}
         fetchPriority={eager ? "high" : undefined}
         decoding="async"
-        className="border-line block h-auto w-full rounded border"
+        className={className}
       />
     </picture>
   );

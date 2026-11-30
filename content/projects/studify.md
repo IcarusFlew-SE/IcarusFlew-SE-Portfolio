@@ -31,7 +31,7 @@ links:
 highlight:
   value: "−87%"
   caption: "Spotify API calls while the tab is hidden"
-  source: "docs/README.md Part 4.2: polling schedule 2 s -> 15 s hidden (30 -> 4 calls/min). Derived from the schedule, not field telemetry."
+  source: "polling schedule 2 s -> 15 s hidden (30 -> 4 calls/min). Derived from the schedule, not field telemetry."
 
 constraints:
   - "Static hosting only: no backend, so no client secret and the access token stays in the browser."
@@ -51,7 +51,7 @@ tradeoffs:
 
 metrics:
   - label: "Spotify calls per minute while paused"
-    value: "30 -> 15"
+    value: "30 → 15"
     source: "(polling 2 s -> 4 s paused)"
   - label: "Repeat lyrics lookups for a known song"
     value: "0 for 30 days"
@@ -80,7 +80,7 @@ No framework: Vite, plain ES modules and a small store split into slices, with o
 - **Lyrics** come from LRCLIB. Lookups are debounced, shared while in flight and saved for 30 days in IndexedDB. At 70% of a song, the lyrics for the next song in the queue are fetched ahead of time.
 - **Resilience.** Every request has a timeout, offline is tracked separately from login so going offline never logs you out, and every cache is LRU-capped.
 
-The full list of choices and their costs is in the trade-offs above.
+The full list of choices and their costs is in the trade-offs below.
 
 ## Interactive Proof
 

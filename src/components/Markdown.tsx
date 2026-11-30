@@ -1,5 +1,5 @@
 import ReactMarkdown, { type Components } from "react-markdown";
-import { imageSize } from "@/lib/content";
+import { imageSize } from "@/lib/images";
 
 const components: Components = {
   img: ({ src, alt }) => (

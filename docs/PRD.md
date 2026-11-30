@@ -7,7 +7,7 @@ Last updated: 2026-11-30. Owner: IcarusFlew-SE. How it looks: [DESIGN.md](DESIGN
 A personal software-engineering portfolio on GitHub Pages. It has **two views of the same content**:
 
 - **Static view** - plain, fast pages for getting information quickly. Works everywhere, even without JavaScript.
-- **Interactive view** - the primary experience: fluid motion, a node workspace, depth and 3D. Fun to explore.
+- **Interactive view** - the primary experience: the same page with the story in motion: a sunrise loader, Phaethon falling beside the content as you scroll, a lantern that follows the pointer. Fun to explore.
 
 Visitors switch between them with one button, without a page reload.
 
@@ -33,16 +33,16 @@ Prove engineering skill **within 30 seconds**, and reward people who stay to exp
 3. One page per project (`/work/<name>/`) that works without JavaScript.
 4. Short About (2-3 paragraphs) and Contact (email, GitHub, optional LinkedIn).
 5. Static/interactive toggle; choice remembered; `?mode=static` link.
-6. Interactive view: node workspace (projects as nodes around a hub), live preview, slide-over case study.
-7. Light and dark themes from the three-colour palette.
+6. Interactive view: Phaethon's fall (hero roundel to the right-hand strip), parting clouds, lantern, sun menu; nothing in it is needed to reach content.
+7. Light (Florentine fresco) and dark (Venetian chiaroscuro) themes, see DESIGN.md.
 
 ### Should have
 
-Resume PDF, theme toggle, styled 404 page, social preview image, smooth scroll, one spring model across all motion.
+Resume PDF, styled 404 page, smooth scroll (only if it measurably helps the fall). Done: theme toggle, social preview image, one spring curve (`--spring`) for menu and overshoot motion.
 
 ### Later (after launch, if budgets allow)
 
-Atmosphere layer (fog + depth shader), pointer-trail water, one procedural 3D hero object, interactive proof per project, intro loader (2.5 s max, skippable).
+Interactive proof per project, a chapter rail on case studies, one procedural 3D object (only within the size budget). Done early: the intro loader (2.5 s max, skippable, once per session).
 
 ### Won't do
 
@@ -50,18 +50,18 @@ Backend, CMS, contact form, blog, analytics, loaded 3D models, physics, 3D navig
 
 ## 5. Functional requirements
 
-| ID  | Requirement                                                                                          |
-| --- | ---------------------------------------------------------------------------------------------------- |
-| F1  | All content comes from `content/*.md`. The build fails with a clear message if a file is invalid.    |
-| F2  | Every number shown has a private `source`. No source, no number.                                     |
-| F3  | Links in content must be `http(s)`.                                                                  |
-| F4  | Start view: URL `?mode=` first, then the saved choice, then the device default.                      |
-| F5  | Device default: interactive, unless reduced motion, data saver, or no JavaScript (then static).      |
-| F6  | Interactive view loads after the static view has painted. Static visitors download none of its code. |
-| F7  | Effects scale with device capability (tiers 0-3). Every effect has a non-moving fallback.            |
-| F8  | Every interactive action works by keyboard. `Esc` closes overlays and returns focus.                 |
-| F9  | Navigation has at most 4 items (Work, About, Contact, Resume), identical on desktop and mobile.      |
-| F10 | Each project has a thumbnail with alt text, pre-sized (static hosting cannot resize images).         |
+| ID  | Requirement                                                                                                                |
+| --- | -------------------------------------------------------------------------------------------------------------------------- |
+| F1  | All content comes from `content/*.md`. The build fails with a clear message if a file is invalid.                          |
+| F2  | Every number shown has a private `source`. No source, no number.                                                           |
+| F3  | Links in content must be `http(s)`.                                                                                        |
+| F4  | Start view: URL `?mode=` first, then the saved choice, then the device default.                                            |
+| F5  | Device default: interactive on every device; no JavaScript = static. Reduced motion keeps the view without loader or fall. |
+| F6  | Interactive view loads after the static view has painted. Static visitors download none of its code.                       |
+| F7  | Effects scale with device capability (tiers 0-3). Every effect has a non-moving fallback.                                  |
+| F8  | Every interactive action works by keyboard. `Esc` closes overlays and returns focus.                                       |
+| F9  | Navigation has at most 4 items (Work, About, Contact, Resume), identical on desktop and mobile.                            |
+| F10 | Each project has a thumbnail with alt text, pre-sized (static hosting cannot resize images).                               |
 
 ## 6. Quality requirements
 

@@ -8,36 +8,54 @@
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
+  --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-gold: var(--gold);
+  --color-gilt-ink: var(--gilt-ink);
 
   --radius: 2px;
 
-  --font-display: var(--font-instrument-serif), serif;
+  --font-display: var(--font-cormorant), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Palette: docs/DESIGN.md. Three core colours; every other value is a mix of them.
-   Each token is light-dark(light, dark): follows the OS with no JS;
-   data-theme (set by the head script from a saved choice) overrides it. */
+/* Palette: docs/DESIGN.md. Light = Florentine fresco (lime plaster, iron-gall ink, lapis);
+   dark = Venetian chiaroscuro (walnut, gesso, vermilion, gold). Each token is light-dark():
+   follows the OS with no JS; data-theme (set before paint from a saved choice) overrides it.
+   Contrast for every text pair is in DESIGN.md section 2 and checked by axe in e2e. */
 :root {
   color-scheme: light dark;
-  --black-ice: #101b23;
-  --frost: #ccebed;
-  --glacial-mint: #98e2c6;
-
-  --paper: light-dark(var(--frost), var(--black-ice));
-  --surface: light-dark(#e3f4f5, #1d2a31);
-  --ink: light-dark(var(--black-ice), var(--frost));
-  --line: light-dark(#94adb0, #3f4f56);
-  /* Mint is invisible on Frost (1.2:1), so light theme uses it deepened toward Black Ice (5.4:1). */
-  --accent: light-dark(#40615c, var(--glacial-mint));
+  --paper: light-dark(#f5efe6, #110905);
+  --surface: light-dark(#eae2d4, #21150e);
+  --ink: light-dark(#221811, #ece7de);
+  --muted: light-dark(#5d4f43, #b9ad9d);
+  --line: light-dark(#b9b0a3, #473a32);
+  --accent: light-dark(#1b4ba9, #f2744c);
+  --on-accent: light-dark(#f5efe6, #110905);
+  /* Pale gilt, not solid mustard: the bands frame sections without outshouting the headline. */
+  --band: light-dark(#efe2c2, #21150e);
+  --on-band: light-dark(#221811, #e4b65c);
+  --gold: light-dark(#b8862f, #e4b65c);
+  /* Gold that passes AA as text (numerals, eyebrows); --gold is for rules only in light. */
+  --gilt-ink: light-dark(#7a5518, #e4b65c);
+  --sky-1: light-dark(#dfe6e8, #2a1d14);
+  --sky-2: light-dark(#b8c7cf, #130b07);
+  /* Kept light: the wash sits over text, so muted text must stay AA outside the lantern. */
+  --lamp: light-dark(rgb(34 24 17 / 0.07), rgb(0 0 0 / 0.2));
+  --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --sun-size: 52px;
+  --sun-top: max(10px, calc(env(safe-area-inset-top, 0px) + 10px));
+  --sun-right: max(16px, calc(env(safe-area-inset-right, 0px) + 12px));
 }
 
 ::selection {
-  background: var(--glacial-mint);
-  color: var(--black-ice);
+  background: var(--band);
+  color: var(--on-band);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -46,24 +64,56 @@
   color-scheme: dark;
 }
 
+html {
+  scroll-behavior: smooth;
+}
 body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  overflow-x: clip;
 }
 
-/* Dynamic view has mounted: hide the static view (also removes it from screen readers). */
-html[data-view="dynamic"] [data-static-view] {
-  display: none;
+/* Plaster (light) or canvas (dark): low-frequency mottling plus grain, painted once, fixed. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background:
+    url("/textures/grain.svg") 0 0 / 240px 240px,
+    url("/textures/plaster.svg") 0 0 / 1200px 800px;
+  mix-blend-mode: multiply;
+}
+/* Dark theme: multiply would vanish on walnut, so the texture lifts it slightly instead.
+   Also the engraving flips from iron-gall ink to pale chalk lines. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body::before {
+    mix-blend-mode: normal;
+    opacity: 0.35;
+  }
+  :root:not([data-theme="light"]) .engraving {
+    filter: invert(0.92) sepia(0.25);
+  }
+}
+:root[data-theme="dark"] body::before {
+  mix-blend-mode: normal;
+  opacity: 0.35;
+}
+:root[data-theme="dark"] .engraving {
+  filter: invert(0.92) sepia(0.25);
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .skip-link {
   position: absolute;
+  z-index: 70;
   left: 1rem;
   top: -100px;
   padding: 0.75rem 1rem;
@@ -74,15 +124,453 @@ html[data-view="dynamic"] [data-static-view] {
   top: 1rem;
 }
 
-/* Minimal reading styles for markdown bodies. */
+/* ---------- Gilt band: section titles (double rule = the predella frame) ---------- */
+.band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 3px;
+  padding: 0.9rem clamp(1rem, 4vw, 3rem);
+  background: var(--band);
+  color: var(--on-band);
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 3px;
+}
+.band > :not(svg) {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font:
+    600 clamp(1.4rem, 3.2vw, 2.4rem) / 1 var(--font-cormorant),
+    serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.band > svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: none;
+}
+.band-num {
+  margin-right: 0.6em;
+  color: var(--gilt-ink);
+  letter-spacing: 0.08em;
+}
+.band-sm {
+  width: fit-content;
+  padding-block: 0.55rem;
+}
+.band-sm > :not(svg) {
+  font-size: clamp(1.05rem, 2vw, 1.4rem);
+  padding-inline: 1rem;
+}
+
+/* ---------- Sun menu (a native <details>, so it works without JS) ---------- */
+.sun-menu > summary {
+  position: fixed;
+  z-index: 50;
+  top: var(--sun-top);
+  right: var(--sun-right);
+  width: var(--sun-size);
+  height: var(--sun-size);
+  list-style: none;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 300ms var(--spring);
+}
+.sun-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.sun-menu > summary:hover {
+  transform: scale(1.08);
+}
+.sun-menu > summary svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sun-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.menu-panel {
+  position: fixed;
+  z-index: 45;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  padding-inline: max(8vw, 16px);
+  overflow-y: auto;
+}
+.menu-panel::before {
+  /* A disc of sunlight that opens from the sun (transform only). */
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 300vmax;
+  height: 300vmax;
+  border-radius: 50%;
+  top: calc(var(--sun-top) + var(--sun-size) / 2 - 150vmax);
+  right: calc(var(--sun-right) + var(--sun-size) / 2 - 150vmax);
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--band) 55%, var(--surface)) 0,
+    var(--surface) 22%,
+    var(--paper) 55%
+  );
+  animation: sun-open 650ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+.menu-panel a {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1rem;
+  min-height: 44px;
+  text-decoration: none;
+  font:
+    500 clamp(2.6rem, 7vw, 5rem) / 1.05 var(--font-cormorant),
+    serif;
+  animation: rise 500ms var(--spring) both;
+}
+.menu-panel a:hover {
+  color: var(--accent);
+}
+.menu-panel li:nth-child(1) a {
+  animation-delay: 220ms;
+}
+.menu-panel li:nth-child(2) a {
+  animation-delay: 280ms;
+}
+.menu-panel li:nth-child(3) a {
+  animation-delay: 340ms;
+}
+.menu-panel li:nth-child(4) a {
+  animation-delay: 400ms;
+}
+@keyframes sun-open {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------- Hero roundel: a circle of sky, an inscription, Phaethon at rest ---------- */
+.roundel {
+  position: relative;
+  width: min(100%, 36rem);
+  aspect-ratio: 1;
+  justify-self: center;
+}
+.roundel-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.roundel-ring text {
+  font:
+    600 15px var(--font-cormorant),
+    serif;
+  letter-spacing: 3px;
+  fill: var(--ink);
+  text-transform: uppercase;
+}
+.roundel-ring circle {
+  fill: none;
+  stroke: var(--gold);
+}
+.sky {
+  position: absolute;
+  inset: 9.5%;
+  border-radius: 50%;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: inset 0 0 0 1px var(--gold);
+  background: radial-gradient(
+    circle at 70% 22%,
+    color-mix(in oklab, #e4b65c 45%, var(--sky-1)) 0,
+    var(--sky-1) 30%,
+    var(--sky-2) 100%
+  );
+}
+.sky-sun {
+  position: absolute;
+  left: 62%;
+  top: 10%;
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff2cf 0 28%,
+    #e4b65c 50%,
+    rgb(228 182 92 / 0) 70%
+  );
+}
+.cloud {
+  position: absolute;
+  top: -10%;
+  height: 120%;
+  width: 70%;
+  background: url("/textures/cloud.svg") center / 900px 620px;
+}
+.cloud-l {
+  left: -18%;
+  mask: linear-gradient(90deg, #000 35%, transparent 95%);
+}
+.cloud-r {
+  right: -18%;
+  mask: linear-gradient(270deg, #000 30%, transparent 95%);
+}
+.cloud-b {
+  left: -10%;
+  width: 120%;
+  top: auto;
+  bottom: -12%;
+  height: 45%;
+  mask: linear-gradient(0deg, #000 30%, transparent);
+}
+.roundel-figure {
+  position: absolute;
+  left: 13%;
+  top: 11%;
+  width: 74%;
+  aspect-ratio: 480 / 503;
+}
+.roundel-figure img,
+.faller img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* Interactive view: the fixed copy takes over, so the resting one hides. */
+html.falling .roundel-figure {
+  visibility: hidden;
+}
+
+/* Scroll badge: circular text around an arrow. */
+.scroll-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 7.5rem;
+  height: 7.5rem;
+  border-radius: 50%;
+  text-decoration: none;
+}
+.scroll-badge > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.scroll-badge text {
+  font:
+    500 9.5px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 2.6px;
+  fill: var(--ink);
+  text-transform: uppercase;
+}
+
+/* Slow rotations run only in the interactive view; the static view is still. */
+html[data-view="dynamic"] .spin {
+  animation: turn var(--spin, 60s) linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Effects (interactive view only) ---------- */
+.faller {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  width: 480px;
+  aspect-ratio: 480 / 503;
+  pointer-events: none;
+  will-change: transform;
+  transform-origin: 50% 50%;
+}
+.lamp {
+  position: fixed;
+  z-index: 40;
+  left: -150vmax;
+  top: -150vmax;
+  width: 300vmax;
+  height: 300vmax;
+  pointer-events: none;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 500ms;
+  background: radial-gradient(
+    circle,
+    transparent 0,
+    transparent 9vmax,
+    var(--lamp) 28vmax
+  );
+}
+.lamp[data-on] {
+  opacity: 1;
+}
+
+/* Wide screens: content leaves a right-hand strip clear for the fall. */
+@media (min-width: 60rem) {
+  .rail {
+    padding-right: 27vw;
+  }
+}
+
+/* ---------- Loader (home, first visit per session, interactive view only) ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  /* Safety net: fades out on its own even if JS never runs, so it can never trap the page. */
+  animation: loader-out 600ms ease 3.2s forwards;
+  transition: opacity 700ms ease 150ms;
+}
+.loader[data-done] {
+  opacity: 0;
+  pointer-events: none;
+}
+.no-loader .loader,
+.no-loader .loader-sun {
+  display: none;
+}
+.loader-fog {
+  position: absolute;
+  inset: -10%;
+  background: url("/textures/cloud.svg") center / 1400px 900px;
+  opacity: 0.55;
+  transition:
+    transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 900ms;
+}
+.loader[data-done] .loader-fog {
+  transform: scale(1.35);
+  opacity: 0;
+}
+.loader-sun {
+  position: fixed;
+  z-index: 61;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff2cf 0 30%,
+    #e4b65c 55%,
+    rgb(228 182 92 / 0) 72%
+  );
+  transform: translate3d(0, 40px, 0) scale(0.35);
+  opacity: 0.4;
+  animation: loader-out 600ms ease 3.2s forwards;
+}
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+/* While the loader runs, the sun menu waits for the loader's sun to land in it. */
+html.loading .sun-menu > summary {
+  animation: sun-wait 3.4s step-end both; /* hidden, then shown even if JS never finishes */
+}
+@keyframes sun-wait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Interactive view: sections rise into place as they enter. Scroll-driven, no JS; where
+   unsupported, or under reduced motion, everything is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-view="dynamic"] .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 5% entry 45%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(36px);
+  }
+}
+
+/* Painting frame: a hairline, a gap, a gold rule (the band's double rule, for images). */
+.frame {
+  border: 1px solid var(--gold);
+  outline: 1px solid var(--gold);
+  outline-offset: 5px;
+  margin: 6px;
+}
+
+/* Link arrow that nudges forward on hover/focus of its link or card. */
+.nudge {
+  display: inline-block;
+  transition: transform 300ms var(--spring);
+}
+:is(a, .group):is(:hover, :focus-visible) .nudge {
+  transform: translateX(4px);
+}
+
+/* Constraint list: star bullets instead of chips (they are sentences, not tags). */
+.stars > li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+.stars > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: var(--gold);
+  clip-path: polygon(
+    50% 0,
+    62% 38%,
+    100% 50%,
+    62% 62%,
+    50% 100%,
+    38% 62%,
+    0 50%,
+    38% 38%
+  );
+}
+
+/* ---------- Markdown bodies ---------- */
 .prose > * + * {
   margin-top: 1em;
 }
 .prose h2 {
   margin-top: 2.5em;
-  font-family: var(--font-instrument-serif), serif;
-  font-size: 1.875rem;
-  line-height: 1.2;
+  font-family: var(--font-cormorant), serif;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1.15;
 }
 .prose ul {
   list-style: disc;
@@ -95,6 +583,7 @@ html[data-view="dynamic"] [data-static-view] {
 .prose a {
   color: var(--accent);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .prose code {
   font-family: var(--font-geist-mono), monospace;
@@ -110,4 +599,105 @@ html[data-view="dynamic"] [data-static-view] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ---------- Local time (hero utility row) ---------- */
+.clock-sun,
+.clock-moon {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+.clock-sun {
+  background: #e4b65c;
+  box-shadow: 0 0 6px #e4b65c;
+}
+.clock-moon {
+  box-shadow: inset 0.22rem -0.12rem 0 0 var(--muted); /* crescent */
+}
+html[data-view="dynamic"] .clock-colon {
+  animation: colon 2s steps(1) infinite;
+}
+@keyframes colon {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ---------- Interactive view, tier 2+: altimeter hanging from the sun ---------- */
+.altimeter {
+  --alt-h: calc(100dvh - var(--sun-top) - var(--sun-size) - 40px);
+  position: fixed;
+  z-index: 5;
+  top: calc(var(--sun-top) + var(--sun-size) + 16px);
+  right: calc(var(--sun-right) + var(--sun-size) / 2);
+  width: 1px;
+  height: var(--alt-h);
+  /* Fade lives in the line itself (not opacity), so the label tag stays opaque over the figure. */
+  background: linear-gradient(
+    color-mix(in oklab, var(--gold) 70%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.altimeter-mark,
+.altimeter::after {
+  position: absolute;
+  top: 0;
+  translate: 0 calc(var(--p, 0) * var(--alt-h));
+}
+.altimeter-mark {
+  left: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.altimeter::after {
+  content: attr(data-alt);
+  right: 12px;
+  top: -9px;
+  padding: 2px 6px;
+  /* A paper tag, so the reading stays legible when the figure falls behind it. */
+  background: var(--paper);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  font:
+    500 11px var(--font-geist-mono),
+    monospace;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+html:not(.falling) .altimeter {
+  display: none;
+}
+@media (max-width: 59.99rem) {
+  .altimeter {
+    display: none;
+  }
+}
+
+/* ---------- Interactive view, tier 3: WebGL sky in the roundel ---------- */
+.sky-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+/* The shader draws the sun and clouds; the CSS ones wait underneath as the fallback. */
+html.sky-gl .sky-sun,
+html.sky-gl .cloud {
+  visibility: hidden;
+}
+
+/* ---------- lenis (smooth scroll, interactive view only) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
 }

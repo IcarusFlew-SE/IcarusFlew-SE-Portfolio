@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
+import { isTimeZone } from "./clock";
+import { THUMBNAIL_WIDTHS } from "./images";
 
 // Build-time only: reads markdown from /content. Never import from a client component.
 const CONTENT_DIR = path.join(process.cwd(), "content");
@@ -23,9 +25,15 @@ const link = z.object({
 
 const profileSchema = z.object({
   name: text,
+  handle: text.optional(), // e.g. IcarusFlew: wordmark and emblem
   role: text,
   tagline: text,
+  intro: text.optional(), // one or two sentences under the hero headline
+  inscription: text.optional(), // words that circle the hero roundel
+  story: text.optional(), // why the handle; shown in About
   location: text.optional(),
+  // IANA zone for the live local time in the hero, e.g. Asia/Kuala_Lumpur.
+  timezone: z.string().refine(isTimeZone, "unknown IANA time zone").optional(),
   availability: text.optional(),
   email: z.email(),
   resume: z.string().startsWith("/").optional(),
@@ -49,9 +57,6 @@ const profileSchema = z.object({
 // Every number needs a source so nothing shown is invented. Source is never rendered.
 const sourced = { value: text, source: text };
 
-// Static hosting cannot resize images, so each thumbnail is pre-exported to public/
-// as `${src}-${w}.avif` and `${src}-${w}.webp` for every width below.
-export const THUMBNAIL_WIDTHS = [800, 1600] as const;
 const thumbnail = z.object({
   src: z
     .string()
@@ -80,10 +85,39 @@ const projectSchema = z.object({
 });
 
 export type Profile = z.infer<typeof profileSchema> & { about: string };
+export type Chapter = { id: string; title: string; body: string };
 export type Project = z.infer<typeof projectSchema> & {
   slug: string;
   body: string;
+  intro: string; // markdown before the first "## " heading (usually empty)
+  chapters: Chapter[]; // one per "## " heading, heading removed from body
 };
+
+const slugify = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+// Splits a case study into its "## " chapters so the page can place structured data beside them.
+export function splitChapters(md: string): {
+  intro: string;
+  chapters: Chapter[];
+} {
+  const [intro, ...parts] = md.split(/^## /m);
+  return {
+    intro: intro.trim(),
+    chapters: parts.map((p) => {
+      const nl = p.indexOf("\n");
+      const title = (nl < 0 ? p : p.slice(0, nl)).trim();
+      return {
+        id: slugify(title),
+        title,
+        body: nl < 0 ? "" : p.slice(nl).trim(),
+      };
+    }),
+  };
+}
 
 function validate<T extends z.ZodType>(
   schema: T,
@@ -111,20 +145,14 @@ export function parseProject(slug: string, raw: string): Project {
   const missing = CASE_STUDY_SECTIONS.filter((s) => !headings.includes(s));
   if (missing.length)
     throw new Error(`${file}: missing sections: ${missing.join(", ")}`);
-  return { ...project, slug, body: content.trim() };
+  const body = content.trim();
+  return { ...project, slug, body, ...splitChapters(body) };
 }
 
 export function getProfile(): Profile {
   return parseProfile(
     fs.readFileSync(path.join(CONTENT_DIR, "profile.md"), "utf8"),
   );
-}
-
-// Body images name their size in the file, e.g. `shot-1505x907.webp`, so the
-// browser reserves the space before the image loads (no layout shift).
-export function imageSize(src: string) {
-  const m = /-(\d+)x(\d+)\.\w+$/.exec(src);
-  return m ? { width: Number(m[1]), height: Number(m[2]) } : {};
 }
 
 export function thumbnailFiles(src: string): string[] {

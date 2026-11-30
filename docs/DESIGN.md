@@ -1,161 +1,123 @@
 # Design
 
-Last updated: 2026-11-30. What we build and why: [PRD.md](PRD.md). Prototype: [references/portfolio-direction-board.html](references/portfolio-direction-board.html).
+Last updated: 2026-11-30. What we build and why: [PRD.md](PRD.md). Sources and research: [references/README.md](references/README.md).
 
-## 1. Principles
+## 1. Direction: "the fall of Phaethon"
 
-1. **Content first, effects second.** Every effect sits on top of readable HTML and can be turned off.
-2. **Cold, precise, calm.** An icy palette, thin lines, few colours. Motion is fluid, never noisy.
-3. **One metaphor, one material.** The interactive view is a workspace you can play with (section 5). All motion uses one spring model, so the whole site feels like one thing.
-4. **Show, don't decorate.** Motion and 3D must explain something or invite play, not just fill space.
+The handle is **IcarusFlew**, so the site tells that story. Phaethon (and Icarus) flew too close to the sun; both myths are about ambition without measurement. The site's line: **aim high, and still check the wax** (build, test, measure, ship).
+
+Principles:
+
+1. **Content first, effects second.** Every page is readable HTML that works with JavaScript off. Effects sit on top and can be turned off (the view toggle).
+2. **A Renaissance print, not a costume.** Pigments, gilt rules, an engraving, a Garamond. Modern contrast, spacing and controls. No faux parchment edges, no scroll ornaments, no Latin filler.
+3. **One story, one object.** The sun is the loader, the menu button and the emblem. Phaethon is the hero figure and falls through the whole page.
+4. **Show, don't decorate.** Every moving thing either tells the story (the fall, the sunrise) or helps you use the page (the menu, the lantern on what you point at).
 
 ## 2. Colour
 
-> **Provisional.** The palette below is in the code now but may change. Because every colour is a token, a new palette is a one-file change (`src/app/globals.css`) plus updating this section and re-running the contrast checks (`pnpm e2e`).
+Two themes from one set of pigments. Every colour is a token in `src/app/globals.css` (`light-dark()`), used through Tailwind classes (`bg-paper`, `text-ink`, `text-muted`, `border-line`, `text-accent`, `bg-band`, `text-on-band`, `border-gold`). No raw colours in components.
 
-### Core palette
+| Token       | Light: Florentine fresco | Dark: Venetian chiaroscuro | Use for                                  |
+| ----------- | ------------------------ | -------------------------- | ---------------------------------------- |
+| `paper`     | Lime plaster `#F5EFE6`   | Walnut `#110905`           | Page background (with texture on top)    |
+| `surface`   | Travertine `#EAE2D4`     | Burnt umber `#21150E`      | Cards, footer                            |
+| `ink`       | Iron-gall ink `#221811`  | Gesso `#ECE7DE`            | Text                                     |
+| `muted`     | `#5D4F43`                | `#B9AD9D`                  | Secondary text, labels                   |
+| `line`      | `#B9B0A3`                | `#473A32`                  | 1px hairlines (decorative)               |
+| `accent`    | Lapis `#1B4BA9`          | Vermilion `#F2744C`        | Links, buttons, focus ring, "Case study" |
+| `on-accent` | Lime plaster             | Walnut                     | Text on accent fills                     |
+| `band`      | Gold leaf `#E4B65C`      | Burnt umber                | Section-title bands                      |
+| `on-band`   | Iron-gall ink            | Burnished gold `#E4B65C`   | Text on bands                            |
+| `gold`      | `#B8862F`                | `#E4B65C`                  | Gilt rules, borders (decorative)         |
 
-| Name             | Hex       | Role                                                  |
-| ---------------- | --------- | ----------------------------------------------------- |
-| **Black Ice**    | `#101B23` | Dark background, light-theme text                     |
-| **Frost**        | `#CCEBED` | Light background, dark-theme text                     |
-| **Glacial Mint** | `#98E2C6` | Detail and contrast: highlights, active states, focus |
+The sun and its rays are always gold (`#E4B65C`); the sky inside the roundel is a pale lapis wash (light) or umber night (dark).
 
-Every other colour is a mix of these three. No new hues.
+### Contrast (WCAG 2.2 AA, checked)
 
-### Theme tokens (`src/app/globals.css`)
+| Pair                               | Light       | Dark        |
+| ---------------------------------- | ----------- | ----------- |
+| `ink` on `paper`                   | 15.2:1      | 16.0:1      |
+| `muted` on `paper` / on `surface`  | 6.7 / 6.0:1 | 8.8 / 7.9:1 |
+| `accent` on `paper` / on `surface` | 7.0 / 6.2:1 | 6.9 / 6.3:1 |
+| `on-accent` on `accent` (buttons)  | 7.0:1       | 6.9:1       |
+| `on-band` on `band`                | ~9:1        | 9.5:1       |
 
-Use the token class, never a raw colour: `bg-paper`, `bg-surface`, `text-ink`, `border-line`, `text-accent`.
+axe re-checks every page, view and theme in `pnpm e2e`. Gold (`gold`) is never used for small text in the light theme.
 
-| Token     | Light theme                      | Dark theme              | Use for                           |
-| --------- | -------------------------------- | ----------------------- | --------------------------------- |
-| `paper`   | Frost `#CCEBED`                  | Black Ice `#101B23`     | Page background                   |
-| `surface` | `#E3F4F5` (Frost + white)        | `#1D2A31` (Ice + Frost) | Panels, cards, raised areas       |
-| `ink`     | Black Ice                        | Frost                   | Text                              |
-| `line`    | `#94ADB0`                        | `#3F4F56`               | 1px hairlines (decorative)        |
-| `accent`  | Deep mint `#40615C` (Mint + Ice) | Glacial Mint            | Links, labels, focus ring, active |
+### Texture
 
-Text selection is Glacial Mint with Black Ice text in both themes.
-
-### Contrast (checked)
-
-| Pair                                    | Ratio  | OK for                |
-| --------------------------------------- | ------ | --------------------- |
-| Black Ice on Frost / Frost on Black Ice | 13.9:1 | All text              |
-| Glacial Mint on Black Ice               | 11.7:1 | All text              |
-| Deep mint on Frost                      | 5.4:1  | All text              |
-| Black Ice on Glacial Mint               | 11.7:1 | Text on mint fills    |
-| Glacial Mint on Frost                   | 1.2:1  | **Never** - invisible |
-
-Rule: in the light theme, pure Glacial Mint is only a **fill** behind Black Ice text (selection, active node, highlight). Text-coloured mint is always `accent`.
+`body::before` paints a fixed plaster mottling plus fine grain (`public/textures/*.svg`, SVG turbulence, ~400 bytes each, rendered once). Light theme multiplies it into the plaster; dark theme lifts the walnut slightly, like canvas weave.
 
 ## 3. Typography
 
-| Role    | Font             | Use                                               |
-| ------- | ---------------- | ------------------------------------------------- |
-| Display | Instrument Serif | Name, section titles, project titles, big numbers |
-| Body    | Geist            | Paragraphs, buttons                               |
-| Mono    | Geist Mono       | Tags (`SYNC`), labels, metadata, dates            |
+| Role    | Font (next/font, self-hosted) | Use                                                         |
+| ------- | ----------------------------- | ----------------------------------------------------------- |
+| Display | Cormorant Garamond 500/600    | Headline, section bands, project titles, big numbers, quote |
+| Body    | Geist                         | Paragraphs, buttons                                         |
+| Mono    | Geist Mono                    | Labels ("Case study"), meta strip, stack, counters          |
 
-Big contrast in size: hero 48-60px, section titles 30px, body 16-18px, labels 12px mono. Numbers use tabular figures.
+Hero headline `clamp(2.6rem, 5.4vw, 4.6rem)`; bands are uppercase Garamond with wide tracking (`0.22em`); labels are 12px mono uppercase. Numbers use tabular figures.
 
-## 4. Layout and shape
+## 4. Layout
 
-- **Lines, not boxes.** 1px hairlines separate things. Corner radius 2px. No shadows except the "pressed" offset on active nodes.
-- Reading width about 768px (`max-w-3xl`); the interactive workspace can go full width.
-- Project **cards with large thumbnails**, placed as a 1-2 column staggered list with the lead project biggest. **No uniform 3-column card grids.**
-- Touch targets at least 44px. Mobile: thumb bar (Prev / Open / Next) for the workspace; inspector becomes a bottom sheet.
+Structure taken from gloriaha.com's opening, then reworked (references/README.md):
 
-### Presentation rules (owner constraints)
+1. **Top bar:** wordmark (handle) left; view toggle and theme toggle right; the **sun** pinned top-right as the menu button.
+2. **Hero, two columns:** left = small gilt "Welcome" band, "Hello, I'm ...", the headline (tagline), one intro sentence, role and utility row, "See the work" + "More about me", a rotating "scroll down" badge. Right = **the roundel**: a circle of sky, an inscription ring ("Aim high · measure the wax · build · test · ship"), clouds and Phaethon at rest.
+3. **Section bands:** full-width gilt band with a double rule (the predella frame) and two four-point stars. One per section: Selected work, About, Contact.
+4. **Work cards:** wide; screenshot 1.6 parts, panel 1 part (title, role / year, "Case study", summary, headline number, stack, "Read case study"). The whole card is one link. Strongest project first.
+5. **About:** the owner's words on the left; the Phaethon story as a pull quote and the skills list on the right.
+6. **Contact:** "Fly toward it." + email (with Copy), GitHub, LinkedIn.
+7. **Footer:** sun emblem and handle; Navigate; Elsewhere; image credit.
 
-1. **Strong hierarchy.** Clear headings, generous spacing, large thumbnails. In 5 seconds a visitor knows what you do and can open your best project.
-2. **Tight curation.** 3-4 projects, strongest first. Unfinished work shows as "Coming soon" or not at all.
-3. **Short case studies.** Brief/goal, what you built, your role, outcome. No fluff. Meta strip at the top: Role, Year, Duration, Stack.
-4. **Simple navigation.** 3-4 items max (Work, About, Contact, Resume). Same on desktop and mobile; no hidden mega-menus.
-5. **Fast.** Every rule here must hold the performance budget (PRD section 6).
+Rules: lines, not boxes (1px hairlines, 2px radius); no shadows; no uniform 3-column grids; 44px touch targets. On wide screens (`min-width: 60rem`) sections after the hero keep a **right strip of 27vw clear** (`.rail`) for Phaethon's fall. Case studies use a 768px reading column with the meta strip (Role, Year, Duration, Stack) between gilt rules.
 
-### Card anatomy (from mattfredette.com)
-
-Category eyebrow (mono, e.g. `SYNC` / "Backend") -> title -> one-line, outcome-led summary -> large thumbnail -> one link. Whole card is one link target; no nested buttons.
-
-### Hero (from chofichang.com, mattfredette.com)
-
-One positioning sentence + a small utility row: location, availability, local time. Nothing else above the work.
+Nav: Work, About, Contact (+ Resume when the PDF exists). Same in the sun menu, the footer and on mobile.
 
 ## 5. The two views
 
-| Static view                                     | Interactive view                                         |
-| ----------------------------------------------- | -------------------------------------------------------- |
-| Plain sections: hero, work list, about, contact | Hub with project nodes on a faint grid                   |
-| Links go to `/work/<name>/`                     | Hover/focus a node: it leans toward you, preview updates |
-| No motion                                       | `Enter` opens a slide-over case study; `Esc` closes      |
-| Same content, same tokens                       | Arrow keys move between nodes; `Cmd+K` search (later)    |
+| Static view (`?mode=static`, reduced motion, save-data, no JS) | Interactive view (default when the device can)       |
+| -------------------------------------------------------------- | ---------------------------------------------------- |
+| Same page, same content, nothing moves                         | Loader on the first visit of a session               |
+| Phaethon rests in the roundel                                  | Clouds part and Phaethon falls as you scroll         |
+| No rotations                                                   | Inscription, sun rays and scroll badge rotate slowly |
+| No lantern                                                     | A pool of light follows a fine pointer               |
 
-Switch: **Interactive view** button in the header (pressed = interactive).
-
-### Interaction model (reference: [shelbykho.com](https://shelbykho.com/))
-
-Shelby Kho's site turns the whole portfolio into one hand-drawn desk you can play with. We copy **how it works**, not how it looks (colour and art style are decided separately).
-
-| What it does there                                                            | What it becomes here                                                                                                  |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **One metaphor for everything:** the site _is_ a desk                         | The site _is_ a workspace: the hub is you, the nodes are projects. Every label and message uses that language         |
-| **Objects you can move:** drag items around the desk                          | Nodes can be dragged; neighbours and lines react on the shared spring                                                 |
-| **A way back:** "Reset Desk" button                                           | "Reset workspace" button returns nodes to their places (also by keyboard)                                             |
-| **The play is hinted:** "1 of 3, click the circles, for a surprise!"          | One short hint line ("Drag a node, or press an arrow key"); a counter for hidden extras                               |
-| **A guide character:** MINICOM talks to you on the desk                       | Optional guide note on first visit explaining the workspace; plain text, closes with `Esc`, never returns once closed |
-| **Loading in the metaphor's voice:** "Getting Shelby's desk ready."           | "Setting up the workspace." while the interactive view loads (static view stays visible underneath)                   |
-| **Small surprises:** clickable extras, a separate minigame                    | 1-3 easter eggs that reward exploring; never required to reach content                                                |
-| **Plain exit to the essentials:** name, role and email always visible as text | Name, role, contact and the view toggle stay in plain HTML in the header                                              |
-| **Personality in copy:** "Desk last tidied Oct 2026"                          | Footer line in the same voice (e.g. "Workspace last rearranged <date>")                                               |
-
-What we do **better** than the reference:
-
-- Every project keeps a real URL (`/work/<name>/`). The reference has no project pages, so its work cannot be linked or found by search.
-- Dragging always has a keyboard path (select a node, move with arrow keys) and a reset; reduced motion turns dragging into instant moves.
+The **Interactive** button in the top bar switches without a reload; the choice is remembered (`localStorage.mode`). Static visitors never download the effects chunk.
 
 ## 6. Motion
 
-One spring model (stiffness, damping, mass) in one file, used by every moving part.
+All motion is transform/opacity, one `requestAnimationFrame` per scroll frame, no animation library (the effects chunk is 1.5 KiB gzip).
 
-| Interaction    | Motion                                       | Why                                     |
-| -------------- | -------------------------------------------- | --------------------------------------- |
-| Press          | 90 ms ease-out, scale 0.96                   | Confirms the input instantly            |
-| Node lean      | Spring, damping ratio about 0.7, lean 12%    | Feels physical; targets never run away  |
-| Slide-over     | Spring, slight overshoot, about 420 ms       | Keeps the link to the node it came from |
-| Depth scroll   | Tied to scroll position, no easing           | Fluid because your input is fluid       |
-| Loader (later) | 2.5 s max, skippable, once per session       | Content is already in the HTML          |
-| Reduced motion | No springs, no travel; instant state changes | Same content, no movement               |
+| Moment         | What happens                                                                                                                                                  | Code                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Loader         | `00 -> 100` counter in Garamond while a sun rises through fog; ends by flying the sun into the menu button                                                    | `Loader.tsx`, `lib/loader.ts` |
+| The fall       | Phaethon leaves the roundel (eased over the hero), then tumbles down the right strip with the whole page's scroll: sways, turns ~160°, grows to fit the strip | `Effects.tsx`, `lib/fall.ts`  |
+| Clouds         | The roundel's clouds part left, right and down over the first half screen of scroll                                                                           | `Effects.tsx`                 |
+| Sun menu       | A disc of sunlight scales out from the sun; links rise in with a slight overshoot (`--spring`)                                                                | CSS only                      |
+| Lantern        | The page sits a shade darker except around the pointer (fine pointers only)                                                                                   | `Effects.tsx`                 |
+| Press          | Buttons scale to 0.95 on press                                                                                                                                | CSS                           |
+| Reduced motion | No loader, no fall, no rotation; instant state changes                                                                                                        | CSS + view resolution         |
 
-### Motion vocabulary (from our prototype, `references/portfolio-direction-board.html`)
+### Loader rules
 
-Use these three forms; nothing else. Port the behaviour, not the sample content.
+Counter follows real progress (fonts, hero images decoded, `load`), never faster than a 1.6 s ease-out and never longer than **2.5 s**. Once per session (`sessionStorage.loaded`), skippable (Esc or Skip), home page only, interactive view only. The page is rendered underneath, so content is never delayed; CSS fades the overlay out after 3.2 s even if JavaScript fails. Decided before paint by the head script in `layout.tsx` (no flash).
 
-| Form                | What it is                                                                                             | Used for                                                             |
-| ------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| **Graph**           | Nodes spring from off-screen to their places, then spokes draw from the hub; hub has a slow pulse ring | Loader, workspace, architecture diagrams (pulses travel along edges) |
-| **Ink**             | A soft blob follows the pointer on a spring, leaves a short trail; clicks drop ripple rings            | Pointer-trail "water", loader variant, hover fields                  |
-| **Intuitive pulls** | Nodes and buttons lean toward a nearby pointer (proximity pull) on the shared spring                   | Node lean, call-to-action buttons                                    |
+## 7. Imagery and assets
 
-### Loader spec (from chofichang.com + prototype "graph assembles")
+| Asset               | Source and licence                                                                                                            | Files                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Phaethon            | Hendrick Goltzius after Cornelis van Haarlem, _Phaeton_ (The Four Disgracers), 1588. The Met, **CC0** (via Wikimedia Commons) | `public/art/phaethon-{480,800}.{avif,webp}` (18 / 56 KB AVIF) |
+| Project screenshots | Owner's apps (Studify demo mode, ICA live app)                                                                                | `public/work/<slug>/` AVIF + WebP at 800 / 1600               |
+| Textures            | Generated (SVG turbulence)                                                                                                    | `public/textures/`                                            |
+| Social card         | Generated from the above                                                                                                      | `public/og.png` (1200x630)                                    |
 
-- Big counter `00 -> 100` in display type, plus the graph assembling behind it; ends on the workspace's first frame (nothing thrown away).
-- Max 2.5 s, `Skip` button + `Esc`, once per session. The static HTML is already painted underneath, so the loader never delays content (LCP).
-- Reduced motion: no loader.
-
-Library roles: lenis = smooth scroll, gsap = scroll timelines, motion = springs and transitions, zustand = shared state, three/r3f = the one canvas.
-
-## 7. Depth, water and 3D
-
-- **Atmosphere (later):** one fog + depth shader behind the content; scroll moves the camera, the pointer disturbs it. Numbered chapter marker on the right edge. Fallback: a still Black Ice-to-Frost gradient.
-- **Water:** pointer-trail ripple, tried in 2D canvas first; WebGL only if 2D looks flat.
-- **3D hero:** one object built from code (no model files), tinted with the palette, reacting to scroll.
-- Rules: one canvas, `aria-hidden`, loaded after first paint, top capability tier only, paused when off screen.
+Phaethon is one transparent image in iron-gall ink; the dark theme flips it to pale chalk lines with a CSS filter, so there is only one file to download. The cut-out was traced in code from the scan; a hand-masked cut-out in an image editor would sharpen the edges (same file names, drop-in).
 
 ## 8. Accessibility (non-negotiable)
 
-Visible 2px `accent` focus ring; skip link; every action by keyboard; `aria-pressed` on toggles; nothing conveyed by colour or motion alone; axe passes in both views and themes.
+WCAG 2.2 AA in both views and both themes; visible 2px `accent` focus ring; skip link; every action by keyboard (the sun menu is a native `<details>`; Esc closes it and returns focus); toggles use `aria-pressed`; decorative art is `aria-hidden` or `alt=""`; nothing conveyed by colour or motion alone.
 
 ## 9. Don't
 
-Neon gradients, glow on text, emoji decoration, uniform card grids, colours outside the palette, motion without a reduced-motion path, text inside the canvas.
+Neon gradients, glow on text, emoji, uniform card grids, raw colours outside the tokens, motion without a reduced-motion path, text inside images, warm cream + serif + orange as a "look" without the story (the engraving and the sun are what make it ours; keep the light pages restrained: lapis links, vermilion only in the dark theme).
