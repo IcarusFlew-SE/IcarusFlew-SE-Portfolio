@@ -18,15 +18,26 @@
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* Each token is light-dark(light, dark). Follows the OS setting with no JS;
+/* Palette: docs/DESIGN.md. Three core colours; every other value is a mix of them.
+   Each token is light-dark(light, dark): follows the OS with no JS;
    data-theme (set by the head script from a saved choice) overrides it. */
 :root {
   color-scheme: light dark;
-  --paper: light-dark(oklch(0.975 0.004 250), oklch(0.15 0.012 265));
-  --surface: light-dark(oklch(0.955 0.005 250), oklch(0.19 0.014 265));
-  --ink: light-dark(oklch(0.2 0.02 262), oklch(0.93 0.01 255));
-  --line: light-dark(oklch(0.82 0.01 255), oklch(0.32 0.015 262));
-  --accent: light-dark(oklch(0.5 0.23 268), oklch(0.75 0.15 262));
+  --black-ice: #101b23;
+  --frost: #ccebed;
+  --glacial-mint: #98e2c6;
+
+  --paper: light-dark(var(--frost), var(--black-ice));
+  --surface: light-dark(#e3f4f5, #1d2a31);
+  --ink: light-dark(var(--black-ice), var(--frost));
+  --line: light-dark(#94adb0, #3f4f56);
+  /* Mint is invisible on Frost (1.2:1), so light theme uses it deepened toward Black Ice (5.4:1). */
+  --accent: light-dark(#40615c, var(--glacial-mint));
+}
+
+::selection {
+  background: var(--glacial-mint);
+  color: var(--black-ice);
 }
 [data-theme="light"] {
   color-scheme: light;
@@ -39,6 +50,11 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Dynamic view has mounted: hide the static view (also removes it from screen readers). */
+html[data-view="dynamic"] [data-static-view] {
+  display: none;
 }
 
 :focus-visible {

@@ -13,7 +13,9 @@ Open risks and how to handle them. "When" = the phase where it must be settled (
 | Node version        | Node 26 Active LTS locally and in CI (Node 24 is maintenance-only; winget only had an old 24 patch) |
 | Animation libraries | Keep all (gsap, motion, lenis, three, r3f, drei, zustand). Roles split below so they never overlap  |
 | Markdown            | `react-markdown`, server-only, zero browser JS                                                      |
-| Content first       | Interactive work (loader, Reader Mode, 3D, water) waits until P0 content is real                    |
+| Content first       | Interactive work (loader, 3D, water) waits until P0 content is real                                 |
+| Reader Mode         | The static view is the Reader Mode (done in phase 2a)                                               |
+| Palette             | Black Ice, Frost, Glacial Mint (DESIGN.md); light theme uses deepened mint for text                 |
 | CI quality gate     | lint, typecheck, test, build, e2e (axe + no-JS) run before every deploy                             |
 | Theme               | CSS `light-dark()` follows the OS with no JS; a saved choice (`localStorage.theme`) overrides it    |
 | Static test server  | `serve` (dev only): Node has no built-in static server, and tests must hit the real `out/`          |
@@ -35,7 +37,6 @@ Keep one spring config (`src/lib/motion.ts`) that both gsap and motion read, so 
 | #   | Risk                                              | Action                                                                    | Why                                                         | When     |
 | --- | ------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- |
 | 1   | Inspector needs URL state, but there is no server | `/work/[slug]` is the real page; the inspector is an add-on that shows it | Every case study stays shareable and works without JS       | Phase 5  |
-| 2   | Reader Mode duplicates the home page              | Make the no-JS home page _be_ Reader Mode                                 | One page to build and test, not two                         | Phase 2  |
 | 3   | `save-data` API missing in Safari/Firefox         | Start at tier 0; upgrade only after checks pass                           | A failed check can only make the site simpler, never broken | Phase 2  |
 | 4   | Canvas must persist across pages                  | Mount it once in the root layout                                          | Layouts stay mounted on navigation; pages do not            | Phase 2  |
 | 5   | No performance gate                               | JS size budget in CI from phase 2; Lighthouse CI before launch            | A heavy import is cheap to catch early                      | Phase 2  |

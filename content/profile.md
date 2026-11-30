@@ -1,25 +1,19 @@
 ---
-# Placeholder content. Replace every [bracketed] value with real details.
+# Placeholder. Replace every [bracketed] value. Core only: what a visitor needs in 30 seconds.
 name: "Ooi Wei Herng - IcarusFlew"
-role: "Software Engineer - SWE"
-tagline: "[One sentence: what you build and why it matters.]"
-location: "Malaysia"
-availability: "[Open to roles / Not looking]"
-email: "you@example.com"
-# resume: "/resume.pdf"   # uncomment after adding public/resume.pdf
+role: "Software Engineer - Full-Stack Developer"
+tagline: "tagline"
+email: "samalexson1214@gmail.com"
 links:
   - label: GitHub
     href: https://github.com/IcarusFlew-SE
-experience:
-  - org: "[Company]"
-    role: "[Job title]"
-    start: "2024-01"
-    end: present
-    highlights:
-      - "[What you owned or shipped, in one line.]"
-skills:
-  - group: "[Group, e.g. Languages]"
-    items: ["[Skill]", "[Skill]"]
+  # - label: LinkedIn
+  #   href: https://www.linkedin.com/in/[handle]
+
+# Optional, add when ready:
+# availability: "[Open to roles]"
+# resume: "/resume.pdf"   # put the file in public/resume.pdf
+# experience and skills: see docs/06-architecture.md (the resume usually covers them)
 ---
 
-[About you in 2-4 short paragraphs: what you work on, how you approach problems, what you are looking for.]
+[About: 2-3 short paragraphs. What you work on, how you approach problems, what you want next.]

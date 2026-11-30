@@ -42,13 +42,18 @@ Why each project field exists (it feeds a planned view):
 
 ## View: pages and components
 
-| Route                    | Shows                                                   | Status       |
-| ------------------------ | ------------------------------------------------------- | ------------ |
-| `/`                      | Hero, selected work, about, experience, skills, contact | Built (HTML) |
-| `/work/[slug]/`          | Full case study                                         | Built (HTML) |
-| `/` enhanced (_browser_) | Node workspace, preview, inspector, Cmd+K               | Phase 5      |
+| Route                       | Shows                                                    | Status       |
+| --------------------------- | -------------------------------------------------------- | ------------ |
+| `/`                         | Hero, selected work, about, experience, skills, contact  | Built (HTML) |
+| `/work/[slug]/`             | Full case study                                          | Built (HTML) |
+| `/` interactive (_browser_) | Workspace (scaffold now; nodes, preview, inspector next) | Scaffold     |
 
-The HTML version of `/` is the Reader Mode: same data, no effects.
+### Two views, one page
+
+- **Static view:** the server HTML in `<div data-static-view>`. Works with JS off. This is the Reader Mode.
+- **Interactive view:** `DynamicView`, a separate browser-only chunk loaded by `ExperienceRoot`. When it mounts it sets `<html data-view="dynamic">` and CSS hides the static view; until then the static view stays visible (no blank screen).
+- **Toggle:** `ModeToggle` in the header switches without reload. Order: `?mode=static|dynamic` in the URL, then the saved choice (`localStorage.mode`), then the device default (interactive unless tier 0).
+- **State:** `src/lib/experience.ts` (zustand): `mode`, `tier`. `detectTier` and `resolveMode` are pure and unit tested.
 
 ## Interaction layer (_browser_, later phases)
 
