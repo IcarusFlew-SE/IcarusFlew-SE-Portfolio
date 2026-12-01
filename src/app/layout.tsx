@@ -22,7 +22,7 @@ const fullName = profile.handle
   : profile.name;
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://icarusflew-se.github.io"),
+  metadataBase: new URL("https://icarus-flew.com"),
   title: {
     default: `${fullName} - ${profile.role}`,
     template: `%s | ${profile.name}`,
