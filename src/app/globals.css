@@ -85,8 +85,8 @@ body::before {
   pointer-events: none;
   opacity: 0.5;
   background:
-    url("/textures/grain.svg") 0 0 / 240px 240px,
-    url("/textures/plaster.svg") 0 0 / 1200px 800px;
+    url("../../public/textures/grain.svg") 0 0 / 240px 240px,
+    url("../../public/textures/plaster.svg") 0 0 / 1200px 800px;
   mix-blend-mode: multiply;
 }
 /* Dark theme: multiply would vanish on walnut, so the texture lifts it slightly instead.
@@ -323,7 +323,7 @@ article .chapter-title {
   top: -10%;
   height: 120%;
   width: 70%;
-  background: url("/textures/cloud.svg") center / 900px 620px;
+  background: url("../../public/textures/cloud.svg") center / 900px 620px;
 }
 .cloud-l {
   left: -18%;
@@ -468,7 +468,7 @@ html[data-view="dynamic"] .spin {
 .loader-fog {
   position: absolute;
   inset: -10%;
-  background: url("/textures/cloud.svg") center / 1400px 900px;
+  background: url("../../public/textures/cloud.svg") center / 1400px 900px;
   opacity: 0.55;
   transition:
     transform 1100ms cubic-bezier(0.2, 0.7, 0.2, 1),

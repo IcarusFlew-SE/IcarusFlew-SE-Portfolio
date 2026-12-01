@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    ".e2e-site/**", // copy of out/ for e2e
     "build/**",
     "next-env.d.ts",
   ]),

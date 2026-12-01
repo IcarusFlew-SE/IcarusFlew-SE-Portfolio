@@ -11,6 +11,7 @@ import { ChapterHeading } from "@/components/site/Ornaments";
 import { Roundel } from "@/components/site/Roundel";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { withBase } from "@/lib/basePath";
 import { getProfile, getProjects } from "@/lib/content";
 
 const wrap = "mx-auto max-w-[82rem] px-[max(5vw,16px)]";
@@ -78,7 +79,7 @@ export default function Home() {
               </a>
               {profile.resume && (
                 <a
-                  href={profile.resume}
+                  href={withBase(profile.resume)}
                   className="decoration-line hover:decoration-accent inline-flex min-h-11 items-center font-medium underline underline-offset-[6px]"
                 >
                   Resume (PDF)

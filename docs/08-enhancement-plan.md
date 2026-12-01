@@ -17,11 +17,9 @@ Why the site was not live:
 
 Verified locally 2026-12-01: `pnpm install --frozen-lockfile`, lint, typecheck, test (31), build, size (all in budget), e2e (24/24) pass on Node 26 / pnpm 12.23.0.
 
-**Owner decision: which URL serves the site.** The code assumes the site lives at a domain root (no `basePath`; the loader's head script checks `location.pathname === "/"`).
+**Decision 2026-12-01: the site is served at `https://icarusflew-se.github.io/IcarusFlew-SE-Portfolio/`** (custom domain removed by the owner).
 
-- **A (recommended): keep `icarus-flew.com`.** In Cloudflare, remove the redirect rule to `icarusflew.ai`; point the apex at GitHub Pages (`A` 185.199.108-111.153, `www` CNAME `icarusflew-se.github.io`), proxy off until GitHub issues the certificate; tick "Enforce HTTPS". `metadataBase` set to `https://icarus-flew.com` (chosen 2026-12-01).
-- **B: no custom domain.** Rename the repo back to `IcarusFlew-SE.github.io` and remove the custom domain in Settings -> Pages. No code change; `metadataBase` is already right.
-- Not recommended: serve from `/IcarusFlew-SE-Portfolio/`. Needs `basePath`, a base-aware loader check and every absolute `/art`, `/work` path reviewed.
+Why it looked "static" after the switch: the build assumed the domain root, so every CSS, JS, font and image URL pointed at `/_next/...` and `/art/...`, which 404 on a project site. The HTML still arrived (it is server-rendered), but unstyled and without the scripts that start the interactive view. Fix: `BASE_PATH` in `src/lib/basePath.ts` (see 04, "Hosting path"); verified with e2e serving `out/` under the same sub-path.
 
 Also check once: Settings -> Pages -> Source = **GitHub Actions**.
 

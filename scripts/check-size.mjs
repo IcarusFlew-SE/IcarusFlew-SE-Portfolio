@@ -5,6 +5,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
+import { BASE_PATH } from "../src/lib/basePath.ts";
 
 const KIB = 1024;
 const BUDGET = {
@@ -21,7 +22,9 @@ const BUDGET = {
 const out = path.resolve("out");
 const html = fs.readFileSync(path.join(out, "index.html"), "utf8");
 const gz = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
-const read = (url) => fs.readFileSync(path.join(out, url.split("?")[0]));
+// URLs carry the base path; files in out/ do not.
+const read = (url) =>
+  fs.readFileSync(path.join(out, url.split("?")[0].slice(BASE_PATH.length)));
 
 // noModule scripts are legacy polyfills: modern browsers never download them.
 const scripts = [...html.matchAll(/<script([^>]+)src="([^"]+\.js)"[^>]*>/g)]

@@ -1,11 +1,12 @@
 import ReactMarkdown, { type Components } from "react-markdown";
+import { withBase } from "@/lib/basePath";
 import { imageSize } from "@/lib/images";
 
 const components: Components = {
   img: ({ src, alt }) => (
     // eslint-disable-next-line @next/next/no-img-element -- static export, no image optimizer
     <img
-      src={typeof src === "string" ? src : undefined}
+      src={typeof src === "string" ? withBase(src) : undefined}
       alt={alt ?? ""}
       {...(typeof src === "string" ? imageSize(src) : {})}
       loading="lazy"

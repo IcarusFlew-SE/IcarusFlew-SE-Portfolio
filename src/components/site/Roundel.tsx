@@ -2,8 +2,10 @@
 // clouds, and the figure at rest. Server-rendered; the interactive view parts the clouds
 // and lets the figure fall (components/experience/Effects.tsx).
 
+import { withBase } from "@/lib/basePath";
+
 export const PHAETHON = {
-  src: "/art/phaethon",
+  src: withBase("/art/phaethon"),
   widths: [480, 800],
   alt: "Phaethon falling headfirst, after Hendrick Goltzius's 1588 engraving.",
 } as const;

@@ -19,10 +19,10 @@ const pages: {
   path: string;
   ready?: (page: Page) => Promise<void>;
 }[] = [
-  { name: "home, static view", path: "/?mode=static" },
-  { name: "home, interactive view", path: "/", ready: dynamicReady },
-  ...getProjects().map((p) => ({ name: p.slug, path: `/work/${p.slug}/` })),
-  { name: "404", path: "/no-such-page/" },
+  { name: "home, static view", path: "./?mode=static" },
+  { name: "home, interactive view", path: "./", ready: dynamicReady },
+  ...getProjects().map((p) => ({ name: p.slug, path: `./work/${p.slug}/` })),
+  { name: "404", path: "./no-such-page/" },
 ];
 
 for (const { name, path, ready } of pages) {
@@ -45,8 +45,8 @@ for (const { name, path, ready } of pages) {
 test("images load, with no broken files", async ({ page }) => {
   await skipLoader(page);
   for (const path of [
-    "/?mode=static",
-    ...getProjects().map((p) => `/work/${p.slug}/`),
+    "./?mode=static",
+    ...getProjects().map((p) => `./work/${p.slug}/`),
   ]) {
     await page.goto(path);
     for (const img of await page.locator("main img").all()) {
@@ -67,7 +67,7 @@ test("images load, with no broken files", async ({ page }) => {
 test("pages work without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".loader")).toBeHidden();
   await expect(
@@ -94,7 +94,7 @@ test.describe("view toggle", () => {
   test("switches views without a page reload and keeps focus", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("./");
     await dynamicReady(page);
     await page.evaluate(
       () => ((window as unknown as { marker: number }).marker = 1),
@@ -119,7 +119,7 @@ test.describe("view toggle", () => {
   });
 
   test("remembers the choice after reload", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("button", { name: "Interactive view" }).click();
     await page.reload();
     await expect(
@@ -132,7 +132,7 @@ test.describe("view toggle", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
+    await page.goto("./");
     await expect(
       page.getByRole("button", { name: "Interactive view" }),
     ).toHaveAttribute("aria-pressed", "true");
@@ -146,7 +146,7 @@ test.describe("view toggle", () => {
 test("loader: shows once per session, Esc skips it, the sun lands in the menu", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const loader = page.locator(".loader");
   await expect(loader).toBeVisible();
   await page.keyboard.press("Escape");
@@ -160,7 +160,7 @@ test("Phaethon falls as you scroll, in the interactive view only", async ({
   page,
 }) => {
   await skipLoader(page);
-  await page.goto("/");
+  await page.goto("./");
   await dynamicReady(page);
   const faller = page.locator(".faller");
   await expect(page.locator("html")).toHaveClass(/falling/);
@@ -170,7 +170,7 @@ test("Phaethon falls as you scroll, in the interactive view only", async ({
     .poll(() => faller.evaluate((el) => el.style.transform))
     .not.toBe(before);
 
-  await page.goto("/?mode=static");
+  await page.goto("./?mode=static");
   await expect(page.locator(".faller")).toHaveCount(0);
   await expect(page.locator("#phaethon-rest img")).toBeVisible();
 });
@@ -179,7 +179,7 @@ test("sun menu: opens, Esc closes and returns focus, links close it", async ({
   page,
 }) => {
   await skipLoader(page);
-  await page.goto("/");
+  await page.goto("./");
   const sun = page.locator("#sun");
   const nav = page.getByRole("navigation", { name: "Site" });
   await sun.focus();
@@ -203,7 +203,7 @@ test("theme toggle cycles Auto, Light, Dark and is remembered", async ({
   page,
 }) => {
   await skipLoader(page);
-  await page.goto("/");
+  await page.goto("./");
   const html = page.locator("html");
   const btn = page.getByRole("button", { name: /^Theme:/ });
   await expect(btn).toHaveAccessibleName("Theme: Auto");
@@ -221,7 +221,7 @@ test("case study: chapter rail jumps to a chapter and marks it current", async (
   page,
 }) => {
   const [first] = getProjects();
-  await page.goto(`/work/${first.slug}/`);
+  await page.goto(`./work/${first.slug}/`);
   const rail = page.getByRole("navigation", { name: "Chapters" });
   const link = rail.getByRole("link", { name: /Measured Outcome/ });
   await link.click();
@@ -235,7 +235,7 @@ test("hero shows live Kuala Lumpur time, and only the location without JS", asyn
   browser,
 }) => {
   await skipLoader(page);
-  await page.goto("/");
+  await page.goto("./");
   const hero = page.locator("#hero");
   await expect(hero.getByText("Kuala Lumpur, Malaysia")).toBeVisible();
   await expect(hero.locator("time")).toHaveText(/^\d{2}:\d{2} GMT\+8$/);
@@ -243,7 +243,7 @@ test("hero shows live Kuala Lumpur time, and only the location without JS", asyn
 
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const noJs = await ctx.newPage();
-  await noJs.goto("/");
+  await noJs.goto("./");
   await expect(
     noJs.locator("#hero").getByText("Kuala Lumpur, Malaysia"),
   ).toBeVisible();
@@ -255,7 +255,7 @@ test("interactive view: smooth scroll and springs switch on, and fully off in th
   page,
 }) => {
   await skipLoader(page);
-  await page.goto("/");
+  await page.goto("./");
   await dynamicReady(page);
   const html = page.locator("html");
   await expect(html).toHaveClass(/lenis/); // enhance chunk loaded and running
@@ -284,12 +284,12 @@ test("the right strip is kept clear only while Phaethon can fall", async ({
     page.locator("#work").evaluate((el) => getComputedStyle(el).paddingRight);
 
   // Static view: content takes the full width.
-  await page.goto("/?mode=static");
+  await page.goto("./?mode=static");
   const full = parseFloat(await padRight());
   expect(full).toBeLessThan(100);
 
   // Interactive view: the strip is reserved before paint (no reflow when effects load).
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.locator("html")).toHaveClass(/fall-room/);
   expect(parseFloat(await padRight())).toBeGreaterThan(300);
 
@@ -301,7 +301,7 @@ test("the right strip is kept clear only while Phaethon can fall", async ({
 test("loader: the headline is hidden while it runs and rises as the sun lands", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("./");
   const title = page.locator("#hero-title");
   await expect(page.locator(".loader")).toBeVisible();
   await expect(title).toHaveCSS("opacity", "0");

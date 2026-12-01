@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { withBase } from "@/lib/basePath";
 import { getProfile } from "@/lib/content";
 import { MenuEnhancer } from "./MenuEnhancer";
 import { Sun } from "./Ornaments";
@@ -12,7 +13,7 @@ export function siteNav(resume?: string) {
     { href: "/#about", label: "About" },
     { href: "/#contact", label: "Contact" },
     ...(resume ? [{ href: resume, label: "Resume" }] : []),
-  ];
+  ].map((n) => ({ ...n, href: withBase(n.href) })); // rendered as plain <a>, which Next does not prefix
 }
 
 export function SiteHeader({ children }: { children?: ReactNode }) {
