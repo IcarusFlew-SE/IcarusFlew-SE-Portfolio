@@ -19,3 +19,5 @@ Content and core features first; interaction is layered on top. Each phase ships
 | 4   | Hand-masked Phaethon cut-out; third project; resume PDF                                                            | Owner                                                                     |
 | 5   | Case-study polish: chapter rail, figure-led section breaks, interactive proof per project                          | Rail + chapters done 2026-11-30; proof per project open                   |
 | 6   | Optional: smooth scroll (lenis) if it measurably helps the fall; one procedural 3D object only if budgets allow    | Done 2026-11-30 (lenis + gsap + motion tier 1+, WebGL sky tier 3; see 04) |
+| 7   | Deploy fix (artifact name, pnpm pipeline restored) + owner domain decision                                         | Fix done 2026-12-01; domain icarus-flew.com, DNS by owner (08 section 0)  |
+| 8   | Enhancement plan: UI/UX, improvements, caching, performance, session, architecture                                 | Planned 2026-12-01, see [08](08-enhancement-plan.md)                      |
