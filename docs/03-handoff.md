@@ -1,45 +1,23 @@
 # 03 - Handoff
 
-## State (2026-11-30)
+## State (2026-12-07)
 
-- **Design:** Renaissance redesign shipped (DESIGN.md): fresco / chiaroscuro themes on a plaster texture, Cormorant Garamond, chapter headings on a gilt double rule (2026-11-30 polish, DESIGN.md section 10), wide work cards, the sun menu, Phaethon in the hero roundel.
-- **Interactive view:** sunrise loader (first visit per session), Phaethon falls down the right strip as you scroll, clouds part, a lantern follows the pointer. Static view = same page, nothing moves.
-- **Content:** profile, About, skills and two case studies (Studify, ICA) are real. Missing: location, availability, resume PDF, a third project.
-- **Quality gate:** lint, typecheck, 25 unit tests, build, size budget, 17 browser tests (axe on every page, view and theme; no-JS; toggle; loader; fall; menu; theme).
+- **Live:** https://icarusflew-se.github.io/IcarusFlew-SE-Portfolio/, deployed by GitHub Actions on push to `main`. Pull requests run the same checks without deploying. Settings > Pages > Source = **GitHub Actions**.
+- **Design:** Renaissance direction ([DESIGN.md](DESIGN.md)): fresco / chiaroscuro themes, Cormorant Garamond, chapter headings on a gilt rule, wide work cards, the sun menu, Phaethon in the hero roundel.
+- **Interactive view (home only):** sunrise loader, Phaethon falls down the right strip with weight, clouds part, lantern; tier 1+ adds smooth scroll, scroll scenes and pointer springs; tier 3 a raw-WebGL sky. Case studies are calm reading pages.
+- **Content:** profile, About, skills, two case studies (Studify, ICA). Missing: availability, resume PDF, a third project ([05-content.md](05-content.md)).
+- **Quality gate:** lint, typecheck, 37 unit tests, build, size budget, 27 browser tests (axe on every page, view and theme), Lighthouse (LCP, CLS, accessibility; TBT warns).
 
-## Try it yourself
+## Start here
 
 ```
-pnpm dev                       # http://localhost:3000, live reload while you edit content/
+pnpm install
+pnpm dev        # http://localhost:3000
 ```
 
-| Check                | How                                                                                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Toggle               | Click **Interactive** in the header: the fall, lantern and rotations stop; click again to bring them back. No reload.     |
-| Shareable plain link | Open `http://localhost:3000/?mode=static`                                                                                 |
-| Reduced motion       | DevTools > `Ctrl+Shift+P` > "Emulate CSS prefers-reduced-motion: reduce" > reload: starts in the static view              |
-| Dark mode            | DevTools > `Ctrl+Shift+P` > "Emulate CSS prefers-color-scheme: dark"                                                      |
-| No JavaScript        | DevTools > `Ctrl+Shift+P` > "Disable JavaScript" > reload: static view, no toggle, links work                             |
-| Phone                | DevTools device toolbar (`Ctrl+Shift+M`), or open the Network URL that `pnpm dev` prints on your phone (same Wi-Fi)       |
-| Keyboard             | `Tab`: skip link, wordmark, toggles, sun menu (`Enter` opens, `Esc` closes), then content                                 |
-| Reset saved choices  | DevTools > Application > Local Storage: delete `mode` / `theme`; Session Storage: delete `loaded` to see the loader again |
-| Exactly what ships   | `pnpm build && pnpm exec serve out` then open http://localhost:3000                                                       |
-| Size budget          | `pnpm build && pnpm size`                                                                                                 |
-| Full gate            | `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm size && pnpm e2e`                                         |
+Manual checks, commands and where to edit: [07-developer-guide.md](07-developer-guide.md). Next work: [01-plan.md](01-plan.md).
 
-## Plan (in order)
+## Still to do outside the code
 
-1. **Owner content:** `location`, `availability`, `public/resume.pdf`, one or two more projects (`05-content.md`, "Still needed").
-2. **Real-phone pass (phase 3):** one mid-range Android phone; check the fall stays smooth, LCP < 2.5 s, INP < 200 ms; log results in `docs/`. Add Lighthouse CI.
-3. **Deploy:** push `main`, Settings > Pages > Source = GitHub Actions; check `og.png` with a link preview.
-4. **Polish (phase 5):** hand-masked Phaethon cut-out; styled 404 page in the same voice ("Phaethon fell off the map"); chapter rail on case studies.
-
-Recommendations:
-
-- Build each piece behind the toggle; the static view must never change because of interactive work.
-- Write the e2e test for a feature in the same change as the feature.
-- Keep motion transform/opacity only and inside `Effects` (lazy chunk); check `pnpm size` after any new dependency.
-
-## Before deploying
-
-GitHub: Settings > Pages > Source = **GitHub Actions**. Default branch `main`.
+- Check `og.png` with a link preview; submit `sitemap.xml` in Search Console.
+- After the first CI Lighthouse runs, set a real TBT budget in `lighthouserc.json`.

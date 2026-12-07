@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
+import { STORAGE } from "@/lib/storage";
 import { THEME_LABEL, nextTheme, parseTheme, type Theme } from "@/lib/theme";
 
 const noop = () => () => {};
 function readSaved(): Theme {
   try {
-    return parseTheme(localStorage.getItem("theme"));
+    return parseTheme(localStorage.getItem(STORAGE.theme));
   } catch {
     return "system";
   }
@@ -32,8 +33,8 @@ export function ThemeToggle() {
     if (next === "system") delete root.dataset.theme;
     else root.dataset.theme = next;
     try {
-      if (next === "system") localStorage.removeItem("theme");
-      else localStorage.setItem("theme", next);
+      if (next === "system") localStorage.removeItem(STORAGE.theme);
+      else localStorage.setItem(STORAGE.theme, next);
     } catch {}
     setTheme(next);
   }

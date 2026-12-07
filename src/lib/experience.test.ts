@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { detectTier, resolveMode, type Env } from "./experience";
+import {
+  detectTier,
+  isSoftwareRenderer,
+  resolveMode,
+  type Env,
+} from "./experience";
 
 const strong: Env = {
   reducedMotion: false,
@@ -39,5 +44,22 @@ describe("resolveMode", () => {
     expect(resolveMode({ param: "static", saved: "dynamic" })).toBe("static");
     expect(resolveMode({ param: null, saved: "static" })).toBe("static");
     expect(resolveMode({ param: "junk", saved: "junk" })).toBe("dynamic");
+  });
+});
+
+describe("isSoftwareRenderer", () => {
+  it("flags CPU rasterisers and passes real GPUs", () => {
+    for (const r of [
+      "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)",
+      "llvmpipe (LLVM 15.0.7, 256 bits)",
+      "Microsoft Basic Render Driver",
+    ])
+      expect(isSoftwareRenderer(r)).toBe(true);
+    for (const r of [
+      "ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)",
+      "Apple GPU",
+      "Mali-G78",
+    ])
+      expect(isSoftwareRenderer(r)).toBe(false);
   });
 });

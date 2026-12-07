@@ -51,3 +51,6 @@ AGENTS.md
 
 # e2e copy of out/ laid out like GitHub Pages (scripts/serve-e2e.mjs)
 /.e2e-site/
+
+# Lighthouse CI reports
+/.lighthouseci/

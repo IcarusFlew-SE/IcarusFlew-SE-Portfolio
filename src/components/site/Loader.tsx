@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { counterText, easeToward, loaderTarget } from "@/lib/loader";
+import { STORAGE } from "@/lib/storage";
 
 // First visit per session, interactive view only (the head script in layout.tsx decides and adds
 // .loading or .no-loader before paint). The page is already rendered underneath, so content is
@@ -28,7 +29,7 @@ export function Loader() {
       done = true;
       cancelAnimationFrame(frame);
       try {
-        sessionStorage.setItem("loaded", "1");
+        sessionStorage.setItem(STORAGE.loaded, "1");
       } catch {}
       if (num.current) num.current.textContent = "100";
       el.dataset.done = "";

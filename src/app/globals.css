@@ -341,11 +341,13 @@ article .chapter-title {
   height: 45%;
   mask: linear-gradient(0deg, #000 30%, transparent);
 }
+/* Centred on the sky; sized so his limbs reach the gilt rim (he is breaking out) but stop short of
+   the lettering, which runs at about 44% of the roundel's radius. */
 .roundel-figure {
   position: absolute;
-  left: 13%;
-  top: 11%;
-  width: 74%;
+  left: 19.5%;
+  top: 18%;
+  width: 61%;
   aspect-ratio: 480 / 503;
 }
 .roundel-figure img,
@@ -404,6 +406,19 @@ html[data-view="dynamic"] .spin {
 }
 
 /* ---------- Effects (interactive view only) ---------- */
+/* While falling he never hangs perfectly still: a slow sway on the image, under the scroll pose
+   that JS writes on .faller (compositor only, no frames from JS). */
+html.falling .faller img {
+  animation: sway 7s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-2.5deg) translateY(-1.5%);
+  }
+  to {
+    transform: rotate(2.5deg) translateY(1.5%);
+  }
+}
 .faller {
   position: fixed;
   z-index: 3;
@@ -732,6 +747,11 @@ html:not(.falling) .altimeter {
   position: absolute;
   inset: 0;
   z-index: 1;
+}
+.sky-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 /* The shader draws the sun and clouds; the CSS ones wait underneath as the fallback. */
 html.sky-gl .sky-sun,

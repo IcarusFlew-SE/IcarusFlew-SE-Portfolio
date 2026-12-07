@@ -309,3 +309,43 @@ test("loader: the headline is hidden while it runs and rises as the sun lands", 
   await expect(page.locator("html")).toHaveClass(/landing/);
   await expect(title).toHaveCSS("opacity", "1");
 });
+
+test("cards prefetch and open case studies with no failed requests", async ({
+  page,
+}) => {
+  await skipLoader(page);
+  const failed: string[] = [];
+  page.on("response", (r) => {
+    if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`);
+  });
+  await page.goto("./?mode=static");
+  for (const card of await page.locator("#work li > a").all()) {
+    await card.scrollIntoViewIfNeeded();
+    await card.hover();
+  }
+  await page.waitForLoadState("networkidle");
+  await page.locator("#work li > a").first().click();
+  await expect(page).toHaveURL(/\/work\//);
+  await page.waitForLoadState("networkidle");
+  expect(failed).toEqual([]);
+});
+
+test("case studies never reserve the fall's strip", async ({ page }) => {
+  await skipLoader(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`./work/${getProjects()[0].slug}/`);
+  await expect(page.locator("html")).not.toHaveClass(/fall-room/);
+});
+
+test("sitemap lists the home page and every case study, all reachable", async ({
+  request,
+}) => {
+  const xml = await (await request.get("./sitemap.xml")).text();
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  expect(urls).toHaveLength(1 + getProjects().length);
+  // Live URLs point at github.io; check the same paths on the local server.
+  for (const u of urls) {
+    const { pathname } = new URL(u);
+    expect((await request.get(pathname)).status(), pathname).toBe(200);
+  }
+});

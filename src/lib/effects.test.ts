@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIGURE, fallPose, type FallInput } from "./fall";
+import { FIGURE, fallPose, followStep, type FallInput } from "./fall";
 import { MAX_S, counterText, easeToward, loaderTarget } from "./loader";
 import { nextTheme, parseTheme } from "./theme";
 
@@ -69,5 +69,34 @@ describe("theme", () => {
     expect(nextTheme("dark")).toBe("system");
     expect(parseTheme("purple")).toBe("system");
     expect(parseTheme("dark")).toBe("dark");
+  });
+});
+
+describe("followStep", () => {
+  const a = fallPose(base);
+  const b = fallPose({ ...base, scrollY: 2000 });
+
+  it("trails the target, then lands on it exactly", () => {
+    let f = followStep(a, b, 0, 0);
+    expect(f.settled).toBe(false);
+    expect(f.pose.y).toBeGreaterThan(Math.min(a.y, b.y));
+    expect(f.pose.y).toBeLessThan(Math.max(a.y, b.y));
+    for (let i = 0; i < 400 && !f.settled; i++)
+      f = followStep(f.pose, b, f.spin, 0);
+    expect(f.settled).toBe(true);
+    expect(f.pose).toEqual(b);
+  });
+
+  it("spins with fast scrolling, within limits, and the spin dies away", () => {
+    let f = followStep(b, b, 0, 400);
+    expect(f.spin).toBeGreaterThan(0);
+    expect(followStep(b, b, 0, 1e6).spin).toBe(25);
+    for (let i = 0; i < 200 && !f.settled; i++)
+      f = followStep(f.pose, b, f.spin, 0);
+    expect(f.spin).toBe(0);
+  });
+
+  it("is already settled at rest", () => {
+    expect(followStep(a, a, 0, 0)).toEqual({ pose: a, spin: 0, settled: true });
   });
 });

@@ -61,3 +61,35 @@ export function fallPose(i: FallInput): FallPose {
     progress,
   };
 }
+
+// One frame of the figure following its scroll pose, so the fall has weight: the figure trails the
+// target a little (k per frame), and scrolling fast adds a spin that dies away. Pure, so it is testable.
+export type Follow = { pose: FallPose; spin: number; settled: boolean };
+export function followStep(
+  cur: FallPose,
+  target: FallPose,
+  spin: number,
+  dy: number, // scroll distance since the last frame, px
+  k = 0.16,
+): Follow {
+  const s = clamp((spin + dy * 0.05) * 0.9, -25, 25);
+  const pose: FallPose = {
+    x: lerp(cur.x, target.x, k),
+    y: lerp(cur.y, target.y, k),
+    scale: lerp(cur.scale, target.scale, k),
+    rotate: lerp(cur.rotate, target.rotate, k),
+    opacity: lerp(cur.opacity, target.opacity, k),
+    clouds: lerp(cur.clouds, target.clouds, k),
+    progress: target.progress, // the altimeter reads the true position
+  };
+  const settled =
+    Math.abs(pose.x - target.x) < 0.1 &&
+    Math.abs(pose.y - target.y) < 0.1 &&
+    Math.abs(pose.rotate - target.rotate) < 0.05 &&
+    Math.abs(pose.scale - target.scale) < 0.0005 &&
+    Math.abs(s) < 0.05;
+  // Snap when settled so the figure lands exactly on its pose (and on the roundel at the top).
+  return settled
+    ? { pose: target, spin: 0, settled }
+    : { pose, spin: s, settled };
+}

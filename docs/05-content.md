@@ -1,51 +1,76 @@
 # 05 - Content
 
-What the site shows, in priority order. Build and fill **P0** first; nothing in P1/P2 starts until P0 is real content, not placeholders.
+What the site shows and how to write it. All content is Markdown in `content/`, validated by `src/lib/content.ts`: the build fails with the file and field if anything is wrong.
 
 ## Site map
 
 ```
-/                 Home: hero, selected work, about, experience, skills, contact
-/work/[slug]/     One case study per project
+/                 Home: hero, selected work, about (story + skills), contact
+/work/<slug>/     One case study per file in content/projects/
+/sitemap.xml      Generated from content/
+404               "Flew a little off course."
 ```
 
-## Priority
+## Status
 
-| Priority            | Item                                                                | Where it lives                          | Status                               |
-| ------------------- | ------------------------------------------------------------------- | --------------------------------------- | ------------------------------------ |
-| **P0 must-have**    | Name, role, one-line tagline                                        | `content/profile.md`                    | Done (tagline, intro, story)         |
-| P0                  | 3-4 flagship projects (4 sections each)                             | `content/projects/*.md`                 | 2 done (Studify, ICA); need 1-2 more |
-| P0                  | Case study page per project                                         | `/work/[slug]/`                         | Built                                |
-| P0                  | Project thumbnail (large, with alt) + `duration` for the meta strip | `content/projects/*.md`, `public/work/` | Done (both projects)                 |
-| P0                  | Project cards on the home page (eyebrow, title, outcome, thumbnail) | `src/app/page.tsx`                      | Built                                |
-| P0                  | About (2-4 short paragraphs)                                        | `profile.md` body                       | Done (owner's words, polished)       |
-| P0                  | Contact: email + GitHub (+ LinkedIn)                                | `profile.md` `email`, `links`           | Built                                |
-| P0                  | Page titles, descriptions, skip link, keyboard focus                | `layout.tsx`                            | Built                                |
-| **P1 should-have**  | Experience timeline                                                 | `profile.md` `experience`               | Optional, off (resume covers it)     |
-| P1                  | Skills, grouped (no rating bars)                                    | `profile.md` `skills`                   | Done (from the case-study repos)     |
-| P1                  | Resume PDF                                                          | `public/resume.pdf` + `resume` field    | Field ready, file missing            |
-| P1                  | Theme toggle (light/dark)                                           | `site/ThemeToggle`                      | Done (Auto / Light / Dark)           |
-| P1                  | Styled 404 page                                                     | `src/app/not-found.tsx`                 | Not started (default 404 works)      |
-| P1                  | Social preview image (Open Graph)                                   | `public/og.png`                         | Done                                 |
-| **P2 nice-to-have** | Interactive proof per project                                       | per project                             | Later                                |
-| P2                  | Motion: Phaethon's fall, clouds, lantern (smooth scroll, 3D later)  | `experience/Effects`                    | Done (fall); rest later              |
-| P2                  | Loader                                                              | `site/Loader`                           | Done                                 |
-| P2                  | Writing/notes, custom domain, analytics                             | -                                       | Undecided                            |
+| Priority | Item                                                            | Where it lives                                 | Status                                           |
+| -------- | --------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
+| P0       | Name, role, tagline, intro                                      | `content/profile.md`                           | Done                                             |
+| P0       | 3-4 flagship projects, 4 sections each, thumbnail + `duration`  | `content/projects/*.md`, `public/work/<slug>/` | 2 done (Studify, ICA); need 1-2 more             |
+| P0       | About, contact (email, GitHub, LinkedIn), location + live clock | `profile.md`                                   | Done                                             |
+| P1       | Resume PDF                                                      | `public/resume.pdf` + `resume` field           | Field ready, file missing                        |
+| P1       | Availability line                                               | `availability` field                           | Missing                                          |
+| P1       | Skills, grouped (no rating bars)                                | `profile.md` `skills`                          | Done                                             |
+| P1       | Experience timeline                                             | `profile.md` `experience`                      | Not rendered (schema only; the resume covers it) |
+| P2       | Proof video per case study (09, item 2)                         | owner recordings                               | Waiting on owner                                 |
+| P2       | Hand-masked Phaethon cut-out                                    | `public/art/phaethon-{480,800}.{avif,webp}`    | Optional; same file names                        |
+| P2       | Writing/notes, analytics                                        | -                                              | Not planned                                      |
+
+## Profile fields (`content/profile.md`)
+
+Required: `name`, `role`, `tagline`, `email`; the body is the About text.
+
+| Field                      | Shown in                                                       |
+| -------------------------- | -------------------------------------------------------------- |
+| `handle`                   | Wordmark, "Hello, I'm ... (handle)", footer emblem, page title |
+| `tagline`                  | Hero headline (h1), social card                                |
+| `intro`                    | One sentence under the headline; meta description              |
+| `inscription`              | Text circling the hero roundel (auto-fitted)                   |
+| `story`                    | Pull quote in About                                            |
+| `skills`                   | Grouped list in About                                          |
+| `location`, `availability` | Hero utility row and contact line (hidden until set)           |
+| `timezone`                 | Live local time in the hero; must be an IANA zone              |
+| `resume`                   | Hero link, menu and footer item (hidden until set)             |
+| `links`                    | Contact rows; `https://` only                                  |
+
+## Project fields (`content/projects/<slug>.md`)
+
+The file name is the URL and must be kebab-case. Required: `title`, `tag`, `summary`, `role`, `period`, `order`, `stack`.
+
+| Field         | Shown in                                                                                                                                                                                                                           |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `summary`     | Home card, case-study lead, next-case-study link, meta description                                                                                                                                                                 |
+| `tag`         | Case-study eyebrow (2-8 capitals or digits)                                                                                                                                                                                        |
+| `order`       | Card order (1 = first)                                                                                                                                                                                                             |
+| `duration`    | Meta strip (Role, Year, Duration, Stack)                                                                                                                                                                                           |
+| `thumbnail`   | Home card, case-study header, next-case-study link. `src` = path under `public/` without extension; export `<src>-800` and `<src>-1600` as `.avif` and `.webp`; `width`/`height` = the 1600 export. A missing file fails the build |
+| `highlight`   | Big number on the card and case-study header                                                                                                                                                                                       |
+| `constraints` | Chips under Problem                                                                                                                                                                                                                |
+| `tradeoffs`   | Choice + cost list under Architecture                                                                                                                                                                                              |
+| `metrics`     | Outcome numbers                                                                                                                                                                                                                    |
+| `links`       | Live app / Source buttons                                                                                                                                                                                                          |
 
 ## Writing a case study
 
-Copy `content/projects/studify.md`. The file name becomes the URL. Required:
-
-- Front matter: `title`, `tag`, `summary`, `role`, `period`, `order`, `stack`. Optional: `links`, `highlight`, `constraints`, `tradeoffs`, `metrics` (see `06-architecture.md`).
-- Body headings, exactly: `## Problem & Constraints`, `## Architecture & Trade-offs`, `## Interactive Proof`, `## Measured Outcome`.
-- Every metric needs a `source` (not shown on the site). No source, no number.
-- No confidential details: no client names, internal URLs or private data without permission.
-
-The build fails with a clear message if a file breaks these rules.
+1. Copy `content/projects/studify.md`.
+2. Body headings, exactly: `## Problem & Constraints`, `## Architecture & Trade-offs`, `## Interactive Proof`, `## Measured Outcome`.
+3. Every number (`highlight`, `metrics`) needs a `source`. It is never shown. No source, no number.
+4. Images in the body: put the file in `public/` and name its size, e.g. `shot-1600x805.webp`, so the page reserves space before it loads.
+5. No confidential details: no client names, internal URLs or private data without permission.
+6. `pnpm test` validates every real file; the new page, its axe checks and its image checks appear automatically.
 
 ## Still needed from the owner
 
-- `location` and `availability` in `profile.md` (the hero row and contact line appear as soon as they are set).
-- `public/resume.pdf` + `resume: "/resume.pdf"` (adds Resume to the menu, hero and footer).
+- `availability` and `public/resume.pdf` + `resume: "/resume.pdf"` in `profile.md`.
 - One or two more projects (the design is built for 3-4).
-- Optional: a hand-masked Phaethon cut-out (`public/art/phaethon-{480,800}.{avif,webp}`, same names).
+- Screen recordings for the proof loops (09, phase D).

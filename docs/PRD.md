@@ -1,6 +1,6 @@
 # Product Requirements (PRD)
 
-Last updated: 2026-11-30. Owner: IcarusFlew-SE. How it looks: [DESIGN.md](DESIGN.md). Build order: [01-plan.md](01-plan.md).
+Last updated: 2026-12-07. Owner: IcarusFlew-SE. How it looks: [DESIGN.md](DESIGN.md). Build order: [01-plan.md](01-plan.md).
 
 ## 1. Summary
 
@@ -9,7 +9,7 @@ A personal software-engineering portfolio on GitHub Pages. It has **two views of
 - **Static view** - plain, fast pages for getting information quickly. Works everywhere, even without JavaScript.
 - **Interactive view** - the primary experience: the same page with the story in motion: a sunrise loader, Phaethon falling beside the content as you scroll, a lantern that follows the pointer. Fun to explore.
 
-Visitors switch between them with one button, without a page reload.
+Visitors switch between them with one button ("Motion", home page), without a page reload. Case studies are always calm reading pages.
 
 ## 2. Goal
 
@@ -38,11 +38,11 @@ Prove engineering skill **within 30 seconds**, and reward people who stay to exp
 
 ### Should have
 
-Resume PDF, styled 404 page, smooth scroll (only if it measurably helps the fall). Done: theme toggle, social preview image, one spring curve (`--spring`) for menu and overshoot motion.
+Resume PDF (waiting on the file). Done: styled 404 page, smooth scroll (lenis, tier 1+), theme toggle, social preview image, sitemap, one spring curve (`--spring`).
 
 ### Later (after launch, if budgets allow)
 
-Interactive proof per project, a chapter rail on case studies, one procedural 3D object (only within the size budget). Done early: the intro loader (2.5 s max, skippable, once per session).
+Interactive proof per project; the visual enhancements in [09](09-visual-enhancements.md). Done early: the intro loader (2.5 s max, skippable, once per session), the chapter rail, a WebGL sky (raw WebGL, tier 3).
 
 ### Won't do
 
@@ -71,7 +71,7 @@ Backend, CMS, contact form, blog, analytics, loaded 3D models, physics, 3D navig
 | Images        | Thumbnails pre-exported as AVIF/WebP at 2 widths, explicit width/height (no layout shift), lazy-loaded below the fold, lead image eager |
 | Motion cost   | Animations use transform/opacity only; canvas paused off-screen; loader never delays content                                            |
 | Performance   | Core Web Vitals "good" on a mid-range phone: LCP < 2.5 s, INP < 200 ms, CLS < 0.1                                                       |
-| Weight        | Static view JS stays under a budget enforced in CI (baseline to be recorded)                                                            |
+| Weight        | First-load JS under 150 KiB gzip, enforced in CI (`pnpm size`); Lighthouse runs in CI                                                   |
 | Honesty       | No invented content or metrics; no confidential details                                                                                 |
 | Reliability   | CI must pass lint, typecheck, unit tests, build and browser tests before any deploy                                                     |
 
@@ -90,4 +90,4 @@ Backend, CMS, contact form, blog, analytics, loaded 3D models, physics, 3D navig
 
 ## 9. Open decisions
 
-Which 3-4 projects and their real numbers; tagline and about copy; full fluid sim later or never; custom domain.
+The third (and fourth) project and their real numbers. Decided: hosting under `/IcarusFlew-SE-Portfolio/` (no custom domain); no fluid simulation.

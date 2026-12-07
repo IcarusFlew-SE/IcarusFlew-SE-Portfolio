@@ -11,7 +11,8 @@ export default defineConfig({
   use: { baseURL: `http://localhost:4173${BASE_PATH}/` },
   projects: [{ name: "chromium", use: devices["Desktop Chrome"] }],
   webServer: {
-    command: "node scripts/serve-e2e.mjs && pnpm exec serve .e2e-site -l 4173",
+    // pnpm e2e refreshes .e2e-site first, so even a reused server serves the latest build.
+    command: "pnpm exec serve .e2e-site -l 4173",
     url: `http://localhost:4173${BASE_PATH}/`,
     reuseExistingServer: !process.env.CI,
   },

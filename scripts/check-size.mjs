@@ -15,7 +15,7 @@ const BUDGET = {
   effects: 6 * KIB, // the lazily loaded Effects chunk, gzip
   // Interactive view only, loaded after first paint (docs/04-review-notes.md, "Effect libraries"):
   enhance: 85 * KIB, // tier 1+: lenis + gsap/ScrollTrigger + motion (baseline 2026-11-30: 73 KiB)
-  sky: 260 * KIB, // tier 3: three + r3f + drei PerformanceMonitor (baseline 2026-11-30: 238 KiB)
+  sky: 12 * KIB, // tier 3: raw WebGL shader (was 238 KiB with three + r3f until 2026-12-07)
   heroImage: 24 * KIB, // phaethon-480.avif, the figure most visitors download
 };
 

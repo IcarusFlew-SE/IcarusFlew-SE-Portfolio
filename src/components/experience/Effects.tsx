@@ -4,9 +4,9 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef } from "react";
 import { PHAETHON, phaethonSrcSet } from "@/components/site/Roundel";
 import { useExperience } from "@/lib/experience";
-import { fallPose } from "@/lib/fall";
+import { fallPose, followStep, type FallPose } from "@/lib/fall";
 
-// Tier 3: the WebGL sky in the roundel (three.js, its own chunk, after the fall is running).
+// Tier 3: the WebGL sky in the roundel (raw WebGL, its own chunk, after the fall is running).
 const Sky = dynamic(() => import("./Sky"), { ssr: false });
 
 // The interactive view's effects, loaded only in that view (ExperienceRoot, next/dynamic):
@@ -41,10 +41,15 @@ export default function Effects() {
     if (fell?.parentElement) fell.parentElement.hidden = false;
 
     let raf = 0;
+    // The figure follows its scroll pose with a little weight (followStep); frames keep coming
+    // only until it settles, so a still page draws nothing.
+    let cur: FallPose | undefined;
+    let spin = 0;
+    let lastY = scrollY;
     const frame = () => {
       raf = 0;
       const r = rest.getBoundingClientRect(); // read first, then write: no layout thrash
-      const pose = fallPose({
+      const target = fallPose({
         scrollY,
         viewportW: innerWidth,
         viewportH: innerHeight,
@@ -52,7 +57,13 @@ export default function Effects() {
         heroBottom: hero.offsetTop + hero.offsetHeight,
         rest: r,
       });
-      fig.style.transform = `translate3d(${pose.x}px, ${pose.y}px, 0) rotate(${pose.rotate}deg) scale(${pose.scale})`;
+      const f = followStep(cur ?? target, target, spin, scrollY - lastY);
+      lastY = scrollY;
+      cur = f.pose;
+      spin = f.spin;
+      const pose = f.pose;
+      if (!f.settled) queue();
+      fig.style.transform = `translate3d(${pose.x}px, ${pose.y}px, 0) rotate(${pose.rotate + spin}deg) scale(${pose.scale})`;
       fig.style.opacity = String(pose.opacity);
       for (const c of clouds) {
         const d = Number(c.dataset.cloud);

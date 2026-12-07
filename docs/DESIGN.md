@@ -1,6 +1,6 @@
 # Design
 
-Last updated: 2026-11-30. What we build and why: [PRD.md](PRD.md). Sources and research: [references/README.md](references/README.md).
+Last updated: 2026-12-07. What we build and why: [PRD.md](PRD.md). Sources and research: [references/README.md](references/README.md).
 
 ## 1. Direction: "the fall of Phaethon"
 
@@ -65,20 +65,22 @@ Hero headline `clamp(2.6rem, 5.4vw, 4.6rem)`; chapter titles `clamp(2.6rem, 5.2v
 Structure taken from gloriaha.com's opening, then reworked (references/README.md):
 
 1. **Top bar:** wordmark (handle) left; view toggle and theme toggle right; the **sun** pinned top-right as the menu button.
-2. **Hero, two columns:** left = "Hello, I'm ...", the headline (tagline), one intro sentence, utility row (role, location, live local time), "See the work" + "More about me". Right = **the roundel**: a circle of sky, an inscription ring ("Aim high · measure the wax · build · test · ship"), clouds and Phaethon at rest, with the rotating "scroll down" badge under it (wide screens only; on one column the roundel itself leads down).
+2. **Hero, two columns:** left = "Hello, I'm ...", the headline (tagline), one intro sentence, utility row (role, location, live local time), "See the work" + "More about me". Right = **the roundel**: a circle of sky (Phaethon centred in it, 61% of the roundel: his limbs reach the gilt rim but never cover the lettering), an inscription ring ("Aim high · measure the wax · build · test · ship"), clouds and Phaethon at rest, with the rotating "scroll down" badge under it (wide screens only; on one column the roundel itself leads down).
 3. **Chapter headings** (`ChapterHeading` in `Ornaments.tsx`): a gilt roman numeral on the predella's double gold rule, ending in a four-point star; the title sits below in large sentence-case Garamond, left-aligned with the content. Used for the home sections (I Selected work, II About, III Contact) and each case-study chapter. The numeral is part of the heading's accessible name.
 4. **Work cards:** wide; screenshot 1.6 parts, panel 1 part (role and year, title, summary, headline number, stack, "Read the case study"). The screenshot sits uncropped on the dark `plate`; the card is one link; hover draws the gilt frame (gold outline, 5px offset), focus keeps the accent ring. Strongest project first.
 5. **About:** the owner's words on the left; the Phaethon story as a pull quote and the skills list on the right.
 6. **Contact:** "Fly toward it." + email (with Copy), GitHub, LinkedIn.
 7. **Footer:** sun emblem and handle; Navigate; Elsewhere; image credit.
 
-Rules: lines, not boxes (1px hairlines, 2px radius); no shadows; no uniform 3-column grids; 44px touch targets. On wide screens (`min-width: 60rem`), **in the interactive view only**, sections after the hero keep a right strip of 27vw clear (`.rail`) for Phaethon's fall. The strip is reserved before paint (`html.fall-room`, head script in `layout.tsx`) so nothing reflows when the effects load, and `ExperienceRoot` removes it the moment a visitor switches to the static view. Static, reduced-motion and no-JS visitors get the full width. Case studies use a 768px reading column with the meta strip (Role, Year, Duration, Stack) between gilt rules.
+Rules: lines, not boxes (1px hairlines, 2px radius); no shadows; no uniform 3-column grids; 44px touch targets. On wide screens (`min-width: 60rem`), **on the home page in the interactive view only**, sections after the hero keep a right strip of 27vw clear (`.rail`) for Phaethon's fall. The strip is reserved before paint (`html.fall-room`, head script in `layout.tsx`) so nothing reflows when the effects load, and `ExperienceRoot` removes it the moment a visitor switches to the static view. Static, reduced-motion and no-JS visitors get the full width. Case studies use a 768px reading column with the meta strip (Role, Year, Duration, Stack) between gilt rules.
 
 Nav: Work, About, Contact (+ Resume when the PDF exists). Same in the sun menu, the footer and on mobile.
 
 Header controls: **Motion on/off** (the view toggle; accessible name "Motion (interactive view)", `aria-pressed`) and **theme** (glyph + label: half disc = Auto, sun = Light, crescent = Dark; name "Theme: ...").
 
 ## 5. The two views
+
+Only the home page has an interactive view. Case studies are always calm reading pages, with no Motion toggle and no effects (owner's decision, 2026-12-07).
 
 | Static view (`?mode=static`, reduced motion, save-data, no JS) | Interactive view (default when the device can)       |
 | -------------------------------------------------------------- | ---------------------------------------------------- |
@@ -87,22 +89,22 @@ Header controls: **Motion on/off** (the view toggle; accessible name "Motion (in
 | No rotations                                                   | Inscription, sun rays and scroll badge rotate slowly |
 | No lantern                                                     | A pool of light follows a fine pointer               |
 
-The **Interactive** button in the top bar switches without a reload; the choice is remembered (`localStorage.mode`). Static visitors never download the effects chunk.
+The **Motion** button in the home page's top bar switches without a reload; the choice is remembered (`localStorage.mode`). Static visitors never download the effects chunk.
 
 ## 6. Motion
 
-All motion is transform/opacity, one `requestAnimationFrame` per scroll frame, no animation library (the effects chunk is 1.5 KiB gzip).
+All motion is transform/opacity, one `requestAnimationFrame` per scroll frame. The core effects (fall, clouds, lantern, altimeter) use no library (`Effects`, 2 KiB gzip). On top of them, tier 1+ loads `enhance` (lenis smooth scroll, gsap scroll scenes, motion springs; 73 KiB) and tier 3 loads the WebGL sky (`Sky`, raw WebGL, 2 KiB; three.js + r3f until 2026-12-07). Both are lazy and come only in the interactive view; library roles are in [04-review-notes.md](04-review-notes.md).
 
-| Moment         | What happens                                                                                                                                                           | Code                          |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Loader         | `00 -> 100` counter in Garamond while a sun rises through fog; ends by flying the sun into the menu button                                                             | `Loader.tsx`, `lib/loader.ts` |
-| Landing        | As the loader's sun lands, the headline and intro rise into place (`html.landing`, CSS `translate` + opacity). The only page-load motion; first visit per session only | `Loader.tsx`, `globals.css`   |
-| The fall       | Phaethon leaves the roundel (eased over the hero), then tumbles down the right strip with the whole page's scroll: sways, turns ~160°, grows to fit the strip          | `Effects.tsx`, `lib/fall.ts`  |
-| Clouds         | The roundel's clouds part left, right and down over the first half screen of scroll                                                                                    | `Effects.tsx`                 |
-| Sun menu       | A disc of sunlight scales out from the sun; links rise in with a slight overshoot (`--spring`)                                                                         | CSS only                      |
-| Lantern        | The page sits a shade darker except around the pointer (fine pointers only)                                                                                            | `Effects.tsx`                 |
-| Press          | Buttons scale to 0.95 on press                                                                                                                                         | CSS                           |
-| Reduced motion | No loader, no fall, no rotation; instant state changes                                                                                                                 | CSS + view resolution         |
+| Moment         | What happens                                                                                                                                                                                                                                                                                             | Code                          |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Loader         | `00 -> 100` counter in Garamond while a sun rises through fog; ends by flying the sun into the menu button                                                                                                                                                                                               | `Loader.tsx`, `lib/loader.ts` |
+| Landing        | As the loader's sun lands, the headline and intro rise into place (`html.landing`, CSS `translate` + opacity). The only page-load motion; first visit per session only                                                                                                                                   | `Loader.tsx`, `globals.css`   |
+| The fall       | Phaethon leaves the roundel (eased over the hero), then tumbles down the right strip with the whole page's scroll: sways, turns ~160°, grows to fit the strip. He trails the scroll slightly (`followStep`), fast scrolling adds a spin that dies away, and a slow CSS sway keeps him from hanging still | `Effects.tsx`, `lib/fall.ts`  |
+| Clouds         | The roundel's clouds part left, right and down over the first half screen of scroll                                                                                                                                                                                                                      | `Effects.tsx`                 |
+| Sun menu       | A disc of sunlight scales out from the sun; links rise in with a slight overshoot (`--spring`)                                                                                                                                                                                                           | CSS only                      |
+| Lantern        | The page sits a shade darker except around the pointer (fine pointers only)                                                                                                                                                                                                                              | `Effects.tsx`                 |
+| Press          | Buttons scale to 0.95 on press                                                                                                                                                                                                                                                                           | CSS                           |
+| Reduced motion | No loader, no fall, no rotation; instant state changes                                                                                                                                                                                                                                                   | CSS + view resolution         |
 
 ### Loader rules
 

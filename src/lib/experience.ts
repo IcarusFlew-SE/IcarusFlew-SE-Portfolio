@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { STORAGE } from "./storage";
 
 // Two views of the same content: "static" (plain HTML, always works) and "dynamic" (the interactive experience).
 export type Mode = "static" | "dynamic";
@@ -35,6 +36,11 @@ export function resolveMode(o: {
   return "dynamic";
 }
 
+// Software rasterisers (no GPU: headless Chrome, blocklisted drivers, some VMs) draw shaders on the
+// CPU and block the page for seconds, so they count as "no WebGL" (tier 3 needs a real GPU).
+export const isSoftwareRenderer = (name: string) =>
+  /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+
 function readEnv(): Env {
   const nav = navigator as Navigator & {
     connection?: { saveData?: boolean };
@@ -43,7 +49,13 @@ function readEnv(): Env {
   let webgl = false;
   try {
     const gl = document.createElement("canvas").getContext("webgl2");
-    webgl = !!gl;
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const renderer = gl
+      ? String(
+          gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+        )
+      : "";
+    webgl = !!gl && !isSoftwareRenderer(renderer);
     gl?.getExtension("WEBGL_lose_context")?.loseContext(); // free the probe context
   } catch {}
   return {
@@ -75,7 +87,7 @@ export const useExperience = create<ExperienceState>((set) => ({
   pointer: { x: 0.5, y: 0.5 },
   setMode: (mode) => {
     try {
-      localStorage.setItem("mode", mode);
+      localStorage.setItem(STORAGE.mode, mode);
     } catch {}
     set({ mode });
   },
@@ -87,7 +99,7 @@ export function initExperience() {
   const tier = detectTier(readEnv());
   let saved: string | null = null;
   try {
-    saved = localStorage.getItem("mode");
+    saved = localStorage.getItem(STORAGE.mode);
   } catch {}
   const param = new URLSearchParams(location.search).get("mode");
   useExperience.setState({

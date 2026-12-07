@@ -225,7 +225,7 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
         {next && (
           <Link
             href={`/work/${next.slug}/`}
-            className="group border-gold mt-8 grid gap-3 border-y py-10 sm:grid-cols-[1fr_auto] sm:items-end"
+            className="group border-gold mt-8 grid gap-6 border-y py-10 sm:grid-cols-[1fr_auto] sm:items-end md:grid-cols-[1fr_16rem_auto]"
           >
             <span>
               <span className="text-gilt-ink block text-sm">
@@ -238,6 +238,16 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
                 {next.summary}
               </span>
             </span>
+            {/* Decorative preview: the link's name is the title above, so the image is alt="". */}
+            {next.thumbnail && (
+              <span className="plate border-line hidden overflow-hidden rounded border md:block">
+                <Thumbnail
+                  image={{ ...next.thumbnail, alt: "" }}
+                  sizes="16rem"
+                  className="block h-auto w-full"
+                />
+              </span>
+            )}
             <span
               aria-hidden="true"
               className="nudge font-display text-accent text-5xl"

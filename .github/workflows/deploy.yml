@@ -3,6 +3,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request: # verify only: the same gates, no deploy
   workflow_dispatch:
 
 permissions:
@@ -11,7 +12,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # One deploy at a time on main; each pull request has its own lane.
+  group: ${{ github.event_name == 'pull_request' && format('verify-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
@@ -32,13 +34,24 @@ jobs:
       - run: pnpm size
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
-      - uses: actions/upload-pages-artifact@v3
+      # Phase 3 gate (docs/08 P1): mobile Lighthouse on the built site. LCP, CLS and accessibility fail
+      # the build; TBT warns until a CI baseline exists (docs/04, "Lighthouse CI").
+      - run: pnpm exec lhci autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-${{ github.run_attempt }}
+          path: .lighthouseci
+          if-no-files-found: ignore
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: out # Next static export writes here, not dist/
           # One name per attempt: a re-run otherwise leaves 2 "github-pages" artifacts and deploy-pages fails.
           name: github-pages-${{ github.run_attempt }}
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
