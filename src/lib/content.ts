@@ -36,7 +36,10 @@ const profileSchema = z.object({
   timezone: z.string().refine(isTimeZone, "unknown IANA time zone").optional(),
   availability: text.optional(),
   email: z.email(),
-  resume: z.string().startsWith("/").optional(),
+  resume: z
+    .string()
+    .regex(/^\/(?!\/)/, "a path on this site, e.g. /resume.pdf")
+    .optional(),
   links: z.array(link).default([]),
   experience: z
     .array(
@@ -76,6 +79,8 @@ const projectSchema = z.object({
   duration: text.optional(),
   thumbnail: thumbnail.optional(),
   order: z.number().int(),
+  // Drafts show in `pnpm dev` only, so a third project can be written in place before it ships.
+  draft: z.boolean().default(false),
   stack: z.array(text).min(1),
   links: z.array(link).default([]),
   highlight: z.object({ ...sourced, caption: text }).optional(),
@@ -165,10 +170,11 @@ export function getProjects(): Project[] {
   const dir = path.join(CONTENT_DIR, "projects");
   const projects = fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
+    .filter((f) => f.endsWith(".md") && !f.startsWith("_")) // _template.md is a starter, not a page
     .map((f) =>
       parseProject(f.slice(0, -3), fs.readFileSync(path.join(dir, f), "utf8")),
     )
+    .filter((p) => !p.draft || process.env.NODE_ENV === "development")
     .sort((a, b) => a.order - b.order);
   // A missing export would ship a broken image; fail the build instead.
   for (const p of projects) {

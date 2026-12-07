@@ -20,5 +20,5 @@ Content and core features first; interaction is layered on top. Each phase ships
 | 5   | Case-study polish: chapter rail, figure-led section breaks, interactive proof per project                          | Rail + chapters done 2026-11-30; proof per project open                           |
 | 6   | Optional: smooth scroll (lenis) if it measurably helps the fall; one procedural 3D object only if budgets allow    | Done 2026-11-30 (lenis + gsap + motion tier 1+, WebGL sky tier 3; see 04)         |
 | 7   | Deploy fix + hosting decision                                                                                      | Done 2026-12-01: served under `/IcarusFlew-SE-Portfolio/` (04, "Hosting path")    |
-| 8   | Engineering enhancements ([08](08-enhancement-plan.md))                                                            | 9 items done 2026-12-07; open: S3, S4, P5, then UX items                          |
-| 9   | Visual enhancements ([09](09-visual-enhancements.md)): phases A-D                                                  | Planned 2026-12-07; waiting on owner decisions (09, end)                          |
+| 8   | Engineering enhancements ([08](08-enhancement-plan.md))                                                            | Done 2026-12-07: 9 items + perf fix, S3, S4, P5, U3, U4, U5; open: P2 and later   |
+| 9   | Visual enhancements ([09](09-visual-enhancements.md)): phases A-D                                                  | Phase A + item 1 (type-cut) done 2026-12-07; B, C next; D waits on recordings     |

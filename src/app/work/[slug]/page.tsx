@@ -8,6 +8,7 @@ import { ChapterHeading, ROMAN } from "@/components/site/Ornaments";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { Thumbnail } from "@/components/Thumbnail";
+import { TypeCut } from "@/components/experience/TypeCut";
 import {
   CASE_STUDY_SECTIONS,
   getProject,
@@ -181,7 +182,7 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
         </dl>
 
         {project.thumbnail && (
-          <div className="frame mt-14">
+          <div data-typecut className="frame relative mt-14">
             <Thumbnail
               image={project.thumbnail}
               eager
@@ -191,7 +192,15 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
           </div>
         )}
 
-        <div className="mt-20 grid gap-16 lg:grid-cols-[13rem_minmax(0,46rem)]">
+        {/* timeline-scope lets each rail link read its chapter's view timeline (.rail-fill, U5). */}
+        <div
+          className="mt-20 grid gap-16 lg:grid-cols-[13rem_minmax(0,46rem)]"
+          style={{
+            ["timelineScope" as string]: project.chapters
+              .map((_, i) => `--ch-${i}`)
+              .join(", "),
+          }}
+        >
           <aside className="hidden lg:block">
             <ChapterRail
               items={project.chapters.map((c, i) => ({
@@ -209,8 +218,13 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
                 id={c.id}
                 aria-labelledby={`${c.id}-title`}
                 className="border-line scroll-mt-8 border-t pt-10 pb-14 first:border-t-0 first:pt-0"
+                style={{ ["viewTimelineName" as string]: `--ch-${i}` }}
               >
-                <ChapterHeading id={`${c.id}-title`} numeral={ROMAN[i]}>
+                <ChapterHeading
+                  id={`${c.id}-title`}
+                  numeral={ROMAN[i]}
+                  anchor={c.id}
+                >
                   {c.title}
                 </ChapterHeading>
                 <div className="mt-6">
@@ -258,6 +272,7 @@ export default async function WorkPage(props: PageProps<"/work/[slug]">) {
         )}
       </main>
       <SiteFooter />
+      <TypeCut />
     </>
   );
 }

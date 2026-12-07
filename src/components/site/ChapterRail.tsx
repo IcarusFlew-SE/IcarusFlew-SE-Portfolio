@@ -28,13 +28,14 @@ export function ChapterRail({ items }: { items: Item[] }) {
     <nav aria-label="Chapters" className="sticky top-24">
       <p className="text-muted mb-3 text-sm">Chapters</p>
       <ol className="border-line border-l">
-        {items.map((i) => (
+        {items.map((i, n) => (
           <li key={i.id}>
             <a
               href={`#${i.id}`}
               aria-current={active === i.id ? "location" : undefined}
+              style={{ ["--ch" as string]: `--ch-${n}` }}
               className={clsx(
-                "-ml-px flex min-h-11 items-baseline gap-3 border-l-2 py-2 pl-4 transition-colors",
+                "rail-fill relative -ml-px flex min-h-11 items-baseline gap-3 border-l-2 py-2 pl-4 transition-colors",
                 active === i.id
                   ? "border-gold text-ink"
                   : "text-muted hover:text-ink border-transparent",

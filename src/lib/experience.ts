@@ -37,7 +37,7 @@ export function resolveMode(o: {
 }
 
 // Software rasterisers (no GPU: headless Chrome, blocklisted drivers, some VMs) draw shaders on the
-// CPU and block the page for seconds, so they count as "no WebGL" (tier 3 needs a real GPU).
+// CPU and block the page for seconds. Sky checks its own context with this and hands back to the CSS sky.
 export const isSoftwareRenderer = (name: string) =>
   /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 
@@ -46,24 +46,14 @@ function readEnv(): Env {
     connection?: { saveData?: boolean };
     deviceMemory?: number;
   };
-  let webgl = false;
-  try {
-    const gl = document.createElement("canvas").getContext("webgl2");
-    const info = gl?.getExtension("WEBGL_debug_renderer_info");
-    const renderer = gl
-      ? String(
-          gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
-        )
-      : "";
-    webgl = !!gl && !isSoftwareRenderer(renderer);
-    gl?.getExtension("WEBGL_lose_context")?.loseContext(); // free the probe context
-  } catch {}
   return {
     reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
     saveData: nav.connection?.saveData === true,
     cores: nav.hardwareConcurrency ?? 0,
     memory: nav.deviceMemory,
-    webgl,
+    // API presence only: creating a probe context here blocked hydration for 1-2 s on software GL
+    // (Lighthouse: 10 s TBT). Sky makes the real context later and checks the renderer itself.
+    webgl: typeof WebGLRenderingContext !== "undefined",
   };
 }
 
@@ -102,9 +92,16 @@ export function initExperience() {
     saved = localStorage.getItem(STORAGE.mode);
   } catch {}
   const param = new URLSearchParams(location.search).get("mode");
-  useExperience.setState({
-    ready: true,
-    tier,
-    mode: resolveMode({ param, saved }),
-  });
+  const mode = resolveMode({ param, saved });
+  useExperience.setState({ ready: true, tier, mode });
+  // ?mode= is a one-off switch: remember it, then drop it so the address bar and shared links stay clean.
+  if (param !== null) {
+    if (isMode(param))
+      try {
+        localStorage.setItem(STORAGE.mode, mode);
+      } catch {}
+    const url = new URL(location.href);
+    url.searchParams.delete("mode");
+    history.replaceState(history.state, "", url);
+  }
 }

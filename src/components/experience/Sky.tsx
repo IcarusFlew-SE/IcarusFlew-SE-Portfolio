@@ -6,7 +6,7 @@
 // The CSS sky stays underneath and takes over if WebGL fails, the context is lost or the device is slow.
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useExperience } from "@/lib/experience";
+import { isSoftwareRenderer, useExperience } from "@/lib/experience";
 
 const vertex = /* glsl */ `
 attribute vec2 aPos;
@@ -79,7 +79,16 @@ function startSky(
     alpha: false,
     powerPreference: "low-power",
   });
-  if (!gl) {
+  const info = gl?.getExtension("WEBGL_debug_renderer_info");
+  if (
+    !gl ||
+    isSoftwareRenderer(
+      String(
+        gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
+      ),
+    )
+  ) {
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     onFail();
     return () => {};
   }
@@ -206,13 +215,26 @@ export default function Sky() {
   );
   const [canvas, setCanvas] = useState<HTMLCanvasElement | null>(null);
   const [failed, setFailed] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+
+  // The GL context is made on the first scroll, pointer move, touch or key, never during load:
+  // context creation can block the main thread (seconds on software GL). The CSS sky shows until then.
+  useEffect(() => {
+    const events = ["scroll", "pointermove", "touchstart", "keydown"] as const;
+    const go = () => setEngaged(true);
+    for (const e of events)
+      addEventListener(e, go, { once: true, passive: true });
+    return () => {
+      for (const e of events) removeEventListener(e, go);
+    };
+  }, []);
 
   useEffect(() => {
     if (!canvas || !host) return;
     return startSky(canvas, host, () => setFailed(true));
   }, [canvas, host]);
 
-  if (!host || failed) return null;
+  if (!host || failed || !engaged) return null;
   return createPortal(
     <div className="sky-canvas" aria-hidden="true">
       <canvas ref={setCanvas} />

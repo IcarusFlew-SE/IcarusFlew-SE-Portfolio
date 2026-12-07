@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ChapterLink } from "./ChapterLink";
 
 // Four-point star, like the sparks in Goltzius's engravings. Decorative only.
 export function Star() {
@@ -53,6 +54,7 @@ type ChapterProps = {
   id: string;
   numeral: string; // chapter number, e.g. "II": read as part of the title
   as?: "h1" | "h2";
+  anchor?: string; // id of the section it opens: adds a "copy link to this chapter" control
 };
 
 // Section title (DESIGN.md section 4): gilt numeral on the double rule, then the title.
@@ -62,8 +64,9 @@ export function ChapterHeading({
   id,
   numeral,
   as: Tag = "h2",
+  anchor,
 }: ChapterProps) {
-  return (
+  const heading = (
     <Tag id={id} className="chapter">
       <span className="chapter-num">
         {numeral}
@@ -75,6 +78,27 @@ export function ChapterHeading({
       <span className="chapter-title">{children}</span>
     </Tag>
   );
+  if (!anchor) return heading;
+  // The link sits outside the heading, so the heading's name stays just the title.
+  return (
+    <div className="chapter-head">
+      {heading}
+      <ChapterLink
+        id={anchor}
+        title={typeof children === "string" ? children : "this chapter"}
+      />
+    </div>
+  );
 }
 
 export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+
+// Link label that rolls up to a gilt copy of itself on hover or keyboard focus (CSS only, .roll).
+// The copy is CSS generated content with empty alt text, so the link's name is read once.
+export function Roll({ children }: { children: string }) {
+  return (
+    <span className="roll" data-label={children}>
+      <span>{children}</span>
+    </span>
+  );
+}

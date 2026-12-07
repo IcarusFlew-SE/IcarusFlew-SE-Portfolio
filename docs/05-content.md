@@ -13,18 +13,18 @@ What the site shows and how to write it. All content is Markdown in `content/`, 
 
 ## Status
 
-| Priority | Item                                                            | Where it lives                                 | Status                                           |
-| -------- | --------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------ |
-| P0       | Name, role, tagline, intro                                      | `content/profile.md`                           | Done                                             |
-| P0       | 3-4 flagship projects, 4 sections each, thumbnail + `duration`  | `content/projects/*.md`, `public/work/<slug>/` | 2 done (Studify, ICA); need 1-2 more             |
-| P0       | About, contact (email, GitHub, LinkedIn), location + live clock | `profile.md`                                   | Done                                             |
-| P1       | Resume PDF                                                      | `public/resume.pdf` + `resume` field           | Field ready, file missing                        |
-| P1       | Availability line                                               | `availability` field                           | Missing                                          |
-| P1       | Skills, grouped (no rating bars)                                | `profile.md` `skills`                          | Done                                             |
-| P1       | Experience timeline                                             | `profile.md` `experience`                      | Not rendered (schema only; the resume covers it) |
-| P2       | Proof video per case study (09, item 2)                         | owner recordings                               | Waiting on owner                                 |
-| P2       | Hand-masked Phaethon cut-out                                    | `public/art/phaethon-{480,800}.{avif,webp}`    | Optional; same file names                        |
-| P2       | Writing/notes, analytics                                        | -                                              | Not planned                                      |
+| Priority | Item                                                            | Where it lives                                 | Status                                                    |
+| -------- | --------------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------- |
+| P0       | Name, role, tagline, intro                                      | `content/profile.md`                           | Done                                                      |
+| P0       | 3-4 flagship projects, 4 sections each, thumbnail + `duration`  | `content/projects/*.md`, `public/work/<slug>/` | 2 done (Studify, ICA); slot ready: `_template.md` (draft) |
+| P0       | About, contact (email, GitHub, LinkedIn), location + live clock | `profile.md`                                   | Done                                                      |
+| P1       | Resume PDF                                                      | `public/resume.pdf` + `resume` field           | Field ready, file missing                                 |
+| P1       | Availability line                                               | `availability` field                           | Missing                                                   |
+| P1       | Skills, grouped (no rating bars)                                | `profile.md` `skills`                          | Done                                                      |
+| P1       | Experience timeline                                             | `profile.md` `experience`                      | Not rendered (schema only; the resume covers it)          |
+| P2       | Proof video per case study (09, item 2)                         | owner recordings                               | Waiting on owner                                          |
+| P2       | Hand-masked Phaethon cut-out                                    | `public/art/phaethon-{480,800}.{avif,webp}`    | Optional; same file names                                 |
+| P2       | Writing/notes, analytics                                        | -                                              | Not planned                                               |
 
 ## Profile fields (`content/profile.md`)
 
@@ -62,7 +62,7 @@ The file name is the URL and must be kebab-case. Required: `title`, `tag`, `summ
 
 ## Writing a case study
 
-1. Copy `content/projects/studify.md`.
+1. Copy `content/projects/_template.md` to `content/projects/<kebab-name>.md`. It starts as `draft: true`: visible in `pnpm dev`, never built for the live site. Delete the `draft` line to publish. (Files starting with `_` are never pages.)
 2. Body headings, exactly: `## Problem & Constraints`, `## Architecture & Trade-offs`, `## Interactive Proof`, `## Measured Outcome`.
 3. Every number (`highlight`, `metrics`) needs a `source`. It is never shown. No source, no number.
 4. Images in the body: put the file in `public/` and name its size, e.g. `shot-1600x805.webp`, so the page reserves space before it loads.

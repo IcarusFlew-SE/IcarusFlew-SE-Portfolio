@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 import { BASE_PATH, SITE_URL } from "@/lib/basePath";
 import { STORAGE } from "@/lib/storage";
+import { TabTitle } from "@/components/site/TabTitle";
 import { getProfile } from "@/lib/content";
 import "./globals.css";
 
@@ -67,6 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         {children}
+        <TabTitle />
       </body>
     </html>
   );

@@ -3,16 +3,18 @@ import Link from "next/link";
 import { Markdown } from "@/components/Markdown";
 import { Thumbnail } from "@/components/Thumbnail";
 import { ExperienceRoot } from "@/components/experience/ExperienceRoot";
+import { TypeCut } from "@/components/experience/TypeCut";
 import { ModeToggle } from "@/components/experience/ModeToggle";
-import { CopyEmail } from "@/components/site/CopyEmail";
+import { EmailChip } from "@/components/site/EmailChip";
 import { Loader } from "@/components/site/Loader";
 import { LocalTime } from "@/components/site/LocalTime";
-import { ChapterHeading } from "@/components/site/Ornaments";
+import { ChapterHeading, Roll } from "@/components/site/Ornaments";
 import { Roundel } from "@/components/site/Roundel";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { withBase } from "@/lib/basePath";
 import { getProfile, getProjects } from "@/lib/content";
+import { scramble } from "@/lib/email";
 
 const wrap = "mx-auto max-w-[82rem] px-[max(5vw,16px)]";
 // Sections after the hero sit above the falling figure (z-3) and keep the right strip clear.
@@ -135,7 +137,7 @@ export default function Home() {
           aria-labelledby="work-title"
           className={`${section} mt-16`}
         >
-          <ChapterHeading id="work-title" numeral="I">
+          <ChapterHeading id="work-title" numeral="I" anchor="work">
             Selected work
           </ChapterHeading>
           {/* Staggered: the image swaps sides on every other card (never a uniform grid). */}
@@ -154,8 +156,9 @@ export default function Home() {
                     )}
                   >
                     <span
+                      data-typecut
                       className={clsx(
-                        "plate border-ink grid min-h-56 place-items-center overflow-hidden border-b md:border-b-0",
+                        "plate border-ink relative grid min-h-56 place-items-center overflow-hidden border-b md:border-b-0",
                         flip ? "md:order-last md:border-l" : "md:border-r",
                       )}
                     >
@@ -207,7 +210,7 @@ export default function Home() {
           aria-labelledby="about-title"
           className={`${section} mt-32`}
         >
-          <ChapterHeading id="about-title" numeral="II">
+          <ChapterHeading id="about-title" numeral="II" anchor="about">
             About
           </ChapterHeading>
           <div className="mt-10 grid gap-12 md:grid-cols-2">
@@ -216,9 +219,17 @@ export default function Home() {
             </div>
             <div>
               {profile.story && (
-                <figure className="border-gold border-l-2 pl-5">
+                <figure className="ink-quote border-gold border-l-2 pl-5">
+                  {/* Words ink in one after another as the quote scrolls in (CSS only, .ink-quote). */}
                   <p className="font-display text-xl leading-snug italic">
-                    {profile.story}
+                    {profile.story.split(" ").map((w, i, all) => (
+                      <span
+                        key={i}
+                        style={{ ["--p" as string]: i / all.length }}
+                      >
+                        {w}{" "}
+                      </span>
+                    ))}
                   </p>
                 </figure>
               )}
@@ -246,7 +257,7 @@ export default function Home() {
           aria-labelledby="contact-title"
           className={`${section} mt-32`}
         >
-          <ChapterHeading id="contact-title" numeral="III">
+          <ChapterHeading id="contact-title" numeral="III" anchor="contact">
             Contact
           </ChapterHeading>
           <div className="mt-10 grid gap-10 md:grid-cols-2">
@@ -261,13 +272,7 @@ export default function Home() {
             </div>
             <ul>
               <li className="border-line flex min-h-16 flex-wrap items-center justify-between gap-3 border-t">
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="font-display hover:text-accent text-[clamp(1.4rem,2.6vw,1.9rem)] [overflow-wrap:anywhere]"
-                >
-                  {profile.email}
-                </a>
-                <CopyEmail email={profile.email} />
+                <EmailChip code={scramble(profile.email)} />
               </li>
               {/* The whole row is the link, so the target spans the line. */}
               {profile.links.map((l) => (
@@ -277,7 +282,7 @@ export default function Home() {
                     rel="me"
                     className="font-display hover:text-accent flex min-h-16 items-center justify-between gap-3 text-[clamp(1.4rem,2.6vw,1.9rem)]"
                   >
-                    {l.label}
+                    <Roll>{l.label}</Roll>
                     <span aria-hidden="true" className="nudge text-xl">
                       &#8599;
                     </span>
@@ -291,6 +296,7 @@ export default function Home() {
 
       <SiteFooter />
       <ExperienceRoot />
+      <TypeCut />
     </>
   );
 }

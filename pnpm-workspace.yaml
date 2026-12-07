@@ -1,3 +1,8 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+
+# Security patches for dev-only tooling (pnpm audit, 2026-12-07); same major, so no API change.
+overrides:
+  cross-spawn@7: ^7.1.1 # eslint: command injection on Windows
+  minimatch@11: ^11.0.10 # typescript-eslint

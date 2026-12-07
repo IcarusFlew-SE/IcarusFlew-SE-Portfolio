@@ -1,5 +1,5 @@
 import { getProfile } from "@/lib/content";
-import { Sun } from "./Ornaments";
+import { Roll, Sun } from "./Ornaments";
 import { siteNav } from "./SiteHeader";
 
 export function SiteFooter() {
@@ -24,7 +24,7 @@ export function SiteFooter() {
                   href={n.href}
                   className="text-muted hover:text-accent inline-flex min-h-10 items-center"
                 >
-                  {n.label}
+                  <Roll>{n.label}</Roll>
                 </a>
               </li>
             ))}
@@ -40,7 +40,7 @@ export function SiteFooter() {
                   rel="me"
                   className="text-muted hover:text-accent inline-flex min-h-10 items-center"
                 >
-                  {l.label}
+                  <Roll>{l.label}</Roll>
                 </a>
               </li>
             ))}

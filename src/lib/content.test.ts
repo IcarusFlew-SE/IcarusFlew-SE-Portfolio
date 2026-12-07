@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   CASE_STUDY_SECTIONS,
@@ -24,6 +25,22 @@ const project = (front: string, body = sections) =>
 const valid = `title: T\ntag: SYNC\nsummary: S\nrole: R\nperiod: "2024"\norder: 1\nstack: [TypeScript]`;
 
 describe("parseProject", () => {
+  it("keeps the third-project template valid, as a draft", () => {
+    const raw = fs.readFileSync("content/projects/_template.md", "utf8");
+    expect(parseProject("template", raw).draft).toBe(true);
+  });
+
+  it("defaults draft to false and accepts draft: true", () => {
+    expect(parseProject("a", project(valid)).draft).toBe(false);
+    expect(
+      parseProject(
+        "a",
+        project(`${valid}
+draft: true`),
+      ).draft,
+    ).toBe(true);
+  });
+
   it("parses a valid project", () => {
     const p = parseProject("my-project", project(valid));
     expect(p).toMatchObject({

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { PHAETHON_TYPE } from "@/components/site/phaethonType";
 
 export const metadata = { title: "Page not found" };
 
@@ -13,6 +14,10 @@ export default function NotFound() {
         id="main"
         className="mx-auto grid max-w-3xl justify-items-start gap-6 px-[max(5vw,16px)] py-24"
       >
+        {/* Phaethon cut into type (scripts/bake-typecut.mjs): plain text, no JS, no image request. */}
+        <pre aria-hidden="true" className="type-cut">
+          {PHAETHON_TYPE}
+        </pre>
         <p className="chapter-num">404</p>
         <h1 className="font-display text-[clamp(2.6rem,6vw,4.2rem)] leading-none font-medium text-balance">
           Flew a little off course.

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { withBase } from "@/lib/basePath";
 import { getProfile } from "@/lib/content";
 import { MenuEnhancer } from "./MenuEnhancer";
-import { Sun } from "./Ornaments";
+import { Roll, Sun } from "./Ornaments";
 import { ThemeToggle } from "./ThemeToggle";
 
 // Max 4 items (PRD F9). Anchors resolve from any page because they point at the home page.
@@ -28,7 +28,9 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         >
           {profile.handle ?? profile.name}
         </Link>
-        <div className="flex items-center gap-2">
+        {/* The toggles appear only once JS runs. Below sm they get their own reserved row, so their
+            arrival never wraps the header and shifts the page (CLS seen in Lighthouse at 412 px). */}
+        <div className="flex min-h-11 basis-full items-center gap-2 sm:basis-auto">
           {children}
           <ThemeToggle />
         </div>
@@ -44,7 +46,9 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
           <ul className="grid gap-1">
             {nav.map((n) => (
               <li key={n.href}>
-                <a href={n.href}>{n.label}</a>
+                <a href={n.href}>
+                  <Roll>{n.label}</Roll>
+                </a>
               </li>
             ))}
           </ul>

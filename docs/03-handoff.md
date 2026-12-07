@@ -6,7 +6,8 @@
 - **Design:** Renaissance direction ([DESIGN.md](DESIGN.md)): fresco / chiaroscuro themes, Cormorant Garamond, chapter headings on a gilt rule, wide work cards, the sun menu, Phaethon in the hero roundel.
 - **Interactive view (home only):** sunrise loader, Phaethon falls down the right strip with weight, clouds part, lantern; tier 1+ adds smooth scroll, scroll scenes and pointer springs; tier 3 a raw-WebGL sky. Case studies are calm reading pages.
 - **Content:** profile, About, skills, two case studies (Studify, ICA). Missing: availability, resume PDF, a third project ([05-content.md](05-content.md)).
-- **Quality gate:** lint, typecheck, 37 unit tests, build, size budget, 27 browser tests (axe on every page, view and theme), Lighthouse (LCP, CLS, accessibility; TBT warns).
+- **Quality gate:** lint, typecheck, 42 unit tests, build, size budget, 32 browser tests (axe on every page, view and theme), Lighthouse (LCP, CLS, accessibility; TBT warns).
+- **Textures and type art are baked:** edit `textures/*.svg` then `node scripts/bake-textures.mjs`; change the Phaethon art then `node scripts/bake-typecut.mjs`.
 
 ## Start here
 
@@ -19,5 +20,5 @@ Manual checks, commands and where to edit: [07-developer-guide.md](07-developer-
 
 ## Still to do outside the code
 
-- Check `og.png` with a link preview; submit `sitemap.xml` in Search Console.
+- Check `og.png` with a link preview. Search Console is optional: GitHub Pages already serves `sitemap.xml`; add it only to see Google search data.
 - After the first CI Lighthouse runs, set a real TBT budget in `lighthouserc.json`.

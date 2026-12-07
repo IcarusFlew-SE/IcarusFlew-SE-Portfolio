@@ -40,9 +40,24 @@ export function LocalTime({ timeZone }: { timeZone: string }) {
         className="tabular-nums"
         dateTime={new Date(minute * 60_000).toISOString()}
       >
-        {h}
-        <span className="clock-colon">:</span>
-        {m} {c.offset}
+        <span className="sr-only">
+          {h}:{m}
+        </span>
+        {/* Split-flap tiles: keyed by value, so only a digit that changed remounts and flips. */}
+        <span aria-hidden="true" className="flaps">
+          {[...h].map((d, i) => (
+            <span key={`h${i}${d}`} className="flap">
+              {d}
+            </span>
+          ))}
+          <span className="clock-colon">:</span>
+          {[...m].map((d, i) => (
+            <span key={`m${i}${d}`} className="flap">
+              {d}
+            </span>
+          ))}
+        </span>{" "}
+        {c.offset}
       </time>
       <span className="sr-only">local time,</span>
       <span>{c.day ? "Sun's up" : "Under the stars"}</span>

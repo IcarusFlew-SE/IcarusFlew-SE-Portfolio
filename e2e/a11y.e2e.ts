@@ -83,7 +83,7 @@ test("pages work without JavaScript", async ({ browser }) => {
   ).toBeVisible();
   await page.locator("#sun").click();
 
-  await page.locator("#work a").first().click();
+  await page.locator("#work li a").first().click();
   await expect(page).toHaveURL(/\/work\/.+\/$/);
   await context.close();
 });
@@ -238,7 +238,8 @@ test("hero shows live Kuala Lumpur time, and only the location without JS", asyn
   await page.goto("./");
   const hero = page.locator("#hero");
   await expect(hero.getByText("Kuala Lumpur, Malaysia")).toBeVisible();
-  await expect(hero.locator("time")).toHaveText(/^\d{2}:\d{2} GMT\+8$/);
+  await expect(hero.locator("time .sr-only")).toHaveText(/^\d{2}:\d{2}$/);
+  await expect(hero.locator("time")).toContainText("GMT+8");
   await expect(hero.getByText(/Sun's up|Under the stars/)).toBeVisible();
 
   const ctx = await browser.newContext({ javaScriptEnabled: false });
@@ -289,7 +290,8 @@ test("the right strip is kept clear only while Phaethon can fall", async ({
   expect(full).toBeLessThan(100);
 
   // Interactive view: the strip is reserved before paint (no reflow when effects load).
-  await page.goto("./");
+  // (?mode= is remembered, so the switch back is explicit too.)
+  await page.goto("./?mode=dynamic");
   await expect(page.locator("html")).toHaveClass(/fall-room/);
   expect(parseFloat(await padRight())).toBeGreaterThan(300);
 
@@ -348,4 +350,103 @@ test("sitemap lists the home page and every case study, all reachable", async ({
     const { pathname } = new URL(u);
     expect((await request.get(pathname)).status(), pathname).toBe(200);
   }
+});
+
+test("?mode= is remembered, then removed from the address bar", async ({
+  page,
+}) => {
+  await skipLoader(page);
+  await page.goto("./?mode=static#about");
+  await expect(page).toHaveURL(/\/#about$/);
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: "Interactive view" }),
+  ).toHaveAttribute("aria-pressed", "false");
+});
+
+test("everything works when browser storage throws (Safari private mode)", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    for (const k of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, k, {
+        get() {
+          throw new DOMException("denied", "SecurityError");
+        },
+      });
+  });
+  await page.goto("./");
+  const html = page.locator("html");
+  await expect(html).toHaveClass(/no-loader/);
+  const theme = page.getByRole("button", { name: /^Theme:/ });
+  await theme.click();
+  await expect(html).toHaveAttribute("data-theme", "light");
+  const view = page.getByRole("button", { name: "Interactive view" });
+  await view.click();
+  await expect(view).toHaveAttribute("aria-pressed", "false");
+  expect(errors).toEqual([]);
+});
+
+test("split-flap clock: only the changed digit flips, on the minute", async ({
+  page,
+}) => {
+  await skipLoader(page);
+  await page.clock.install({ time: new Date("2026-06-01T01:04:58Z") }); // 09:04:58 in KL
+  await page.goto("./");
+  const time = page.locator("#hero time");
+  await expect(time.locator(".sr-only")).toHaveText("09:04");
+  const first = await time.locator(".flap").first().elementHandle();
+  await page.clock.runFor(3000);
+  await expect(time.locator(".sr-only")).toHaveText("09:05");
+  await expect(time.locator(".flap").last()).toHaveText("5");
+  // The unchanged hour digit is the same element: it did not flip.
+  expect(
+    await first!.evaluate((el) => el === document.querySelector("#hero .flap")),
+  ).toBe(true);
+});
+
+test("hidden tab: the sun sets in the title and favicon, and both come back", async ({
+  page,
+}) => {
+  await skipLoader(page);
+  await page.goto("./");
+  const title = await page.title();
+  const icon = page.locator('link[rel~="icon"]').first();
+  const href = await icon.getAttribute("href");
+  const setHidden = (hidden: boolean) =>
+    page.evaluate((hidden) => {
+      Object.defineProperty(document, "hidden", {
+        configurable: true,
+        get: () => hidden,
+      });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
+  await setHidden(true);
+  await expect(page).toHaveTitle("The sun is setting…");
+  await expect(icon).toHaveAttribute("href", /^data:image\/svg\+xml/);
+  await setHidden(false);
+  await expect(page).toHaveTitle(title);
+  expect(await icon.evaluate((l: HTMLLinkElement) => l.href)).toContain(
+    href!.replace(/^\.?\//, ""),
+  );
+});
+
+test("email: not in the page source; the chip flips to the address on click", async ({
+  page,
+  request,
+}) => {
+  const { email } = (await import("../src/lib/content")).getProfile();
+  for (const path of ["./", "./index.txt"])
+    expect(await (await request.get(path)).text()).not.toContain(email);
+
+  await skipLoader(page);
+  await page.goto("./?mode=static");
+  const chip = page.getByRole("button", { name: /^Email/ });
+  await chip.click();
+  const link = page.getByRole("link", { name: email });
+  await expect(link).toHaveAttribute("href", `mailto:${email}`);
+  await expect(link).toBeFocused();
+  await expect(page.getByRole("button", { name: "Copy" })).toBeVisible();
 });

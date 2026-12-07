@@ -1,6 +1,6 @@
 # 09 - Visual enhancements (plan, 2026-12-07)
 
-Ten ideas from the owner, judged against [DESIGN.md](DESIGN.md). Nothing here is built yet. Status lives in [01-plan.md](01-plan.md), phase 9.
+Ten ideas from the owner, judged against [DESIGN.md](DESIGN.md). Built 2026-12-07: phase A (8, 5, 3b, 9) and item 1 (type-cut on the 404 page, home card plates and the case-study hero). Status lives in [01-plan.md](01-plan.md), phase 9.
 
 ## Rules every item follows
 
@@ -69,9 +69,9 @@ Each phase ships with: an e2e test per behaviour (reduced motion and JS off incl
 
 Browser support (2026-12-07): CSS scroll-driven animations in Chrome 115+, Safari 26, Firefox 159 ([WebKit](https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/), [InfoQ](https://infoq.com/news/2026/12/firefox-159-scroll-animations)). Same-document view transitions are Baseline ([web.dev](https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available)); cross-document is partial in Firefox ([caniuse](https://caniuse.com/cross-document-view-transitions)).
 
-## Open owner decisions
+## Owner decisions (2026-12-07)
 
-1. Type-cut on case-study plates, or only on the 404 page and home cards?
-2. Hours of the sun: Kuala Lumpur time or the visitor's time?
-3. Can you record 6-10 s loops of Studify and ICA (no audio)?
-4. Sticky architecture scrollytelling on case studies (08 U9): keep out, or reopen?
+1. Type-cut: both the 404 page and plates (home cards + case-study hero), one-off per image per session. Built; revisit after seeing it live.
+2. Hours of the sun: Kuala Lumpur time.
+3. Proof loops: open (owner to record, or recorded with Playwright from the live apps).
+4. Sticky architecture scrollytelling (08 U9): kept out for now.
